@@ -1,0 +1,362 @@
+{
+ "updated": "2026-12-01T12:25:00+01:00",
+ "sources": "FFF (tirage des 32es de la Coupe de France) ; calendrier Ligue 3 relayé par foot-direct.com et TV78. Pages « Épreuves » de fff.fr indisponibles lors de cette mise à jour.",
+ "rank": 3,
+ "matches": [
+  [
+   "2026-07-08",
+   "",
+   "Boulogne",
+   "Versailles",
+   "0-1",
+   "Amical"
+  ],
+  [
+   "2026-07-22",
+   "",
+   "Le Mans",
+   "Versailles",
+   "3-1",
+   "Amical"
+  ],
+  [
+   "2026-08-07",
+   "",
+   "La Roche-sur-Yon",
+   "Versailles",
+   "3-2",
+   "Ligue 3"
+  ],
+  [
+   "2026-08-14",
+   "",
+   "Versailles",
+   "Le Puy",
+   "1-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-08-20",
+   "",
+   "Bastia",
+   "Versailles",
+   "2-3",
+   "Ligue 3"
+  ],
+  [
+   "2026-08-29",
+   "",
+   "Amiens",
+   "Versailles",
+   "3-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-09-05",
+   "",
+   "Versailles",
+   "Cannes",
+   "0-3",
+   "Ligue 3"
+  ],
+  [
+   "2026-09-12",
+   "",
+   "Orléans",
+   "Versailles",
+   "0-4",
+   "Ligue 3"
+  ],
+  [
+   "2026-09-19",
+   "",
+   "Versailles",
+   "Quevilly-Rouen",
+   "0-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-09-26",
+   "",
+   "Villefranche",
+   "Versailles",
+   "1-2",
+   "Ligue 3"
+  ],
+  [
+   "2026-10-03",
+   "",
+   "Versailles",
+   "Valenciennes",
+   "1-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-10-17",
+   "",
+   "Thionville",
+   "Versailles",
+   "1-2",
+   "Ligue 3"
+  ],
+  [
+   "2026-10-31",
+   "",
+   "Versailles",
+   "Aubagne",
+   "4-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-11-07",
+   "",
+   "Caen",
+   "Versailles",
+   "1-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-11-14",
+   "",
+   "Versailles",
+   "Rodez",
+   "3-2",
+   "Coupe de France"
+  ],
+  [
+   "2026-11-21",
+   "",
+   "Versailles",
+   "Bourg-Péronnas",
+   "3-0",
+   "Ligue 3"
+  ],
+  [
+   "2026-11-28",
+   "",
+   "Rives 82",
+   "Versailles",
+   "0-1",
+   "Coupe de France · 8e tour"
+  ],
+  [
+   "2026-12-05",
+   "14:45",
+   "Paris 13 Atletico",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2026-12-12",
+   "14:45",
+   "Versailles",
+   "Concarneau",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2026-12-19",
+   "20:00",
+   "Versailles",
+   "FC Nantes",
+   "",
+   "Coupe de France · 32e de finale"
+  ],
+  [
+   "2027-01-16",
+   "14:45",
+   "Rouen",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-01-23",
+   "14:45",
+   "Versailles",
+   "Fleury",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-01-30",
+   "14:45",
+   "Le Puy",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-02-06",
+   "14:45",
+   "Versailles",
+   "Bastia",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-02-13",
+   "14:45",
+   "Versailles",
+   "Amiens",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-02-20",
+   "14:45",
+   "Cannes",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-02-27",
+   "14:45",
+   "Versailles",
+   "Orléans",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-03-06",
+   "14:45",
+   "Quevilly-Rouen",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-03-13",
+   "14:45",
+   "Versailles",
+   "Villefranche",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-03-20",
+   "14:45",
+   "Valenciennes",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-03-27",
+   "14:45",
+   "Versailles",
+   "Thionville",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-04-03",
+   "14:45",
+   "Aubagne",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-04-10",
+   "14:45",
+   "Versailles",
+   "Caen",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-04-17",
+   "14:45",
+   "Bourg-Péronnas",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-04-24",
+   "14:45",
+   "Versailles",
+   "Paris 13 Atletico",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-05-01",
+   "14:45",
+   "Concarneau",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-05-08",
+   "14:45",
+   "Versailles",
+   "Rouen",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-05-14",
+   "14:45",
+   "Fleury",
+   "Versailles",
+   "",
+   "Ligue 3"
+  ],
+  [
+   "2027-05-21",
+   "14:45",
+   "Versailles",
+   "La Roche-sur-Yon",
+   "",
+   "Ligue 3"
+  ]
+ ],
+ "players_note": "Ligue 3 uniquement, après 12 journées (source : Foot Mercato, effectif du FC Versailles 78, consulté le 1er décembre 2026). Classement par buts + passes décisives ; à égalité, le plus de buts, puis le plus de matchs joués.",
+ "players": [
+  [
+   "Shelton Guillaume",
+   "Attaquant",
+   7,
+   12,
+   3,
+   3
+  ],
+  [
+   "Amir Etien",
+   "Attaquant",
+   27,
+   9,
+   4,
+   1
+  ],
+  [
+   "Romain Basque",
+   "Milieu",
+   14,
+   12,
+   3,
+   2
+  ],
+  [
+   "Raphaël Calvet",
+   "Défenseur",
+   5,
+   12,
+   2,
+   0
+  ],
+  [
+   "Jérémi Santini",
+   "Milieu",
+   2,
+   12,
+   1,
+   1
+  ]
+ ]
+}

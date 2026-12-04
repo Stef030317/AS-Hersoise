@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FC Versailles 78 – Calendrier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fier, sportif, clair – un programme de match de club
+   IDEA: le billet de match + le tableau d'affichage du stade Montbauron
+   PICTURE: le prochain match en grand billet bleu, avec compte à rebours
+   COLOUR and TYPE: bleu roi Versailles, blanc, or des grilles du château ; Barlow Condensed + Barlow
+   LAYOUT: bandeau bleu pleine largeur, billet, filtres, liste à dates suspendues, résultats */
+:root{color-scheme:light dark;
+--blue:#0a3d9e;--deep:#062a6e;--gold:#d4a53a;
+--bg:light-dark(#ffffff,#071433);--card:light-dark(#f2f5fb,#0d1f4a);
+--ink:light-dark(#0b1630,#eef2fb);--mute:light-dark(#56607a,#a9b4cf);--line:light-dark(#dfe5f1,#1d3266);
+--win:#1f9d55;--draw:#8a93a8;--loss:#d33a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+header.band{background:linear-gradient(160deg,var(--blue),var(--deep));color:#fff;padding-bottom:clamp(90px,10vw,130px);position:relative;overflow:hidden}
+header svg.stripes{position:absolute;inset:0;width:100%;height:100%;opacity:.08;pointer-events:none}
+.club{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.badge{width:64px;height:64px;flex:none}
+header h1{font-size:clamp(34px,6vw,52px);text-wrap:balance}
+header p{margin:6px 0 0;color:#cfdaf5}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 16px}
+.stat b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:#cfdaf5}
+.stat.gold b{color:var(--gold)}
+/* billet */
+.ticket{max-width:1240px;margin:-80px auto 0;position:relative;z-index:2;padding:0 max(5vw,16px)}
+.tk{display:grid;grid-template-columns:minmax(0,1fr) 190px;background:#fff;color:#0b1630;border-radius:18px;box-shadow:0 18px 40px rgba(6,42,110,.25);overflow:hidden}
+:root[data-theme=dark] .tk{background:#e9eefa}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tk{background:#e9eefa}}
+.tk-main{padding:clamp(18px,3vw,32px)}
+.tk-lab{font-size:14px;color:#56607a;font-weight:600}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;margin:14px 0}
+.team{font:800 clamp(24px,4.4vw,42px)/1.05 "Barlow Condensed",sans-serif;text-wrap:balance}
+.team.r{text-align:right}.team.us{color:var(--blue)}
+.vs{font:800 18px "Barlow Condensed";background:var(--gold);color:#3a2a00;border-radius:999px;padding:6px 12px}
+.tk-info{display:flex;gap:18px;flex-wrap:wrap;font-weight:600}
+.tk-stub{background:var(--blue);color:#fff;display:grid;place-content:center;text-align:center;padding:18px;border-left:3px dashed rgba(255,255,255,.5);position:relative}
+.tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.tk-stub::before{top:-13px}.tk-stub::after{bottom:-13px}
+.cd{font:800 46px/1 "Barlow Condensed"}
+.cd small{display:block;font:600 13px Barlow;color:#cfdaf5;margin-top:4px}
+@media(max-width:600px){.tk{grid-template-columns:1fr}.tk-stub{border-left:0;border-top:3px dashed rgba(255,255,255,.5);grid-auto-flow:column;gap:12px;align-items:baseline}.tk-stub::before,.tk-stub::after{display:none}.cd{font-size:34px}}
+/* filtres */
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.bar h2{font-size:clamp(28px,4vw,38px);margin-right:auto}
+.chip{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* liste */
+.month{font:800 15px "Barlow Condensed";color:var(--blue);margin:26px 0 8px;letter-spacing:.02em}
+:root[data-theme=dark] .month{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .month{color:var(--gold)}}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.d{text-align:center;line-height:1}
+.d b{display:block;font:800 36px/1 "Barlow Condensed"}
+.d span{font-size:13px;color:var(--mute);text-transform:capitalize}
+.m{display:flex;flex-direction:column;gap:3px}
+.m .t{font:600 19px/1.2 "Barlow Condensed";font-weight:800}
+.m .t .us{color:var(--blue)}
+:root[data-theme=dark] .m .t .us{color:#8fb1ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .m .t .us{color:#8fb1ff}}
+.m .c{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--card);margin-right:6px}
+.tag.cup{background:var(--gold);color:#3a2a00}
+.r{text-align:right;white-space:nowrap}
+.time{font:800 26px "Barlow Condensed"}
+.time sup{font-size:14px;color:var(--gold)}
+.score{display:inline-flex;align-items:center;gap:8px;font:800 24px "Barlow Condensed"}
+.res{width:30px;height:30px;border-radius:8px;display:grid;place-content:center;color:#fff;font-size:15px}
+.V{background:var(--win)}.N{background:var(--draw)}.D{background:var(--loss)}
+.form{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap}
+.form .res{width:26px;height:26px;font-size:13px}
+@media(max-width:600px){.row{grid-template-columns:62px minmax(0,1fr);row-gap:6px}.row .r{grid-column:2;text-align:left}.d b{font-size:28px}}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.pc{background:var(--card);border-radius:16px;padding:18px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.pc.top{background:linear-gradient(160deg,var(--blue),var(--deep));color:#fff;border-color:transparent}
+.pc .rk{position:absolute;top:12px;right:14px;font:800 15px "Barlow Condensed";color:var(--gold)}
+.pc .jer{width:64px;height:64px;display:block;margin-bottom:10px}
+.pc h3{font:800 24px/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+.pc .pos{font-size:14px;color:var(--mute)}.pc.top .pos{color:#cfdaf5}
+.pc dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.pc dt{font-size:13px;color:var(--mute);order:2}.pc.top dt{color:#cfdaf5}
+.pc dd{margin:0;font:800 30px/1 "Barlow Condensed";order:1}
+.pc dl>div{display:flex;flex-direction:column}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.pc.top .meter{background:rgba(255,255,255,.2)}
+.meter i{display:block;height:100%}.meter .g{background:var(--gold)}.meter .a{background:#6f95e8}
+.pc .sum{font-size:14px;margin-top:8px}
+.tf{display:flex;gap:8px;flex-wrap:wrap}
+.lead{font-size:clamp(19px,2.4vw,24px);font-weight:600;line-height:1.3;margin:18px 0;max-width:46em}
+.vnd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vnd div{background:var(--card);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.vnd b{display:block;font:800 34px/1 "Barlow Condensed"}.vnd span{font-size:13px;color:var(--mute)}
+.vbar{display:flex;gap:2px;height:14px;margin:12px 0 26px;border-radius:99px;overflow:hidden}
+.vbar i{display:block;height:100%}
+.ch{font:800 22px/1.1 "Barlow Condensed";margin:0 0 8px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:10px 0 26px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ln{width:22px;height:3px;border-radius:2px;background:var(--blue);display:inline-block}
+:root[data-theme=dark] .ln{background:#8fb1ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ln{background:#8fb1ff}}
+.splits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.sp{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.sp h4{margin:0 0 8px;font:800 18px "Barlow Condensed"}
+.sp .row2{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.sp .vbar{margin:0;height:10px}
+.chip.sm{min-height:40px;font-size:14px}
+@media(max-width:600px){.vnd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pnote{font-size:14px;color:var(--mute);margin-top:22px}
+.empty{padding:30px 0;color:var(--mute)}
+footer{background:var(--deep);color:#cfdaf5;font-size:14px}
+footer a{color:#fff}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+@media(prefers-reduced-motion:no-preference){.tk{animation:up .6s ease-out both}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="stripes" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><defs><pattern id="p" width="12" height="100" patternUnits="userSpaceOnUse"><rect width="6" height="100" fill="#fff"/></pattern></defs><rect width="100" height="100" fill="url(#p)"/></svg>
+  <div class="wrap" style="position:relative">
+    <div class="club">
+      <svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 58 12v20c0 15-11 25-26 29C17 57 6 47 6 32V12Z" fill="#fff"/><path d="M32 8 53 15v17c0 12-9 20-21 24-12-4-21-12-21-24V15Z" fill="#0a3d9e"/><path d="M32 8v48c12-4 21-12 21-24V15Z" fill="#062a6e"/><text x="32" y="40" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="#d4a53a">78</text></svg>
+      <div>
+        <h1>FC Versailles 78</h1>
+        <p>Équipe première · Ligue 3 · Saison 2026-2027 · Stade de Montbauron</p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p id="upd" style="margin-top:14px;font-size:14px"></p>
+  </div>
+</header>
+
+<section class="ticket" aria-label="Prochain match"><div class="tk" id="next"></div></section>
+
+<main class="band"><div class="wrap">
+  <div class="bar">
+    <h2 id="ttl">Les matchs</h2>
+    <button class="chip" data-f="next" aria-pressed="true">À venir</button>
+    <button class="chip" data-f="done" aria-pressed="false">Résultats</button>
+    <button class="chip" data-f="all" aria-pressed="false">Tous</button>
+    <button class="chip" data-h="1" aria-pressed="false">Domicile seulement</button>
+    <button class="chip" data-f="players" aria-pressed="false">Joueurs</button>
+    <button class="chip" data-f="trend" aria-pressed="false">Tendances</button>
+  </div>
+  <div id="list"></div>
+  <div id="players" hidden></div>
+  <div id="trend" hidden>
+    <div class="tf">
+      <button class="chip sm" data-t="all" aria-pressed="true">Toutes compétitions</button>
+      <button class="chip sm" data-t="l3" aria-pressed="false">Ligue 3</button>
+      <button class="chip sm" data-t="off" aria-pressed="false">Sans les amicaux</button>
+    </div>
+    <p class="lead" id="tlead"></p>
+    <div class="vnd" id="vnd"></div>
+    <div class="vbar" id="vbar"></div>
+    <h3 class="ch">Points pris par match et moyenne sur les 5 derniers</h3>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Courbe de tendance des résultats"></svg><div class="tip" id="tip" hidden></div></div>
+    <div class="legend"><span><i class="dot V"></i>Victoire (3 pts)</span><span><i class="dot N"></i>Nul (1 pt)</span><span><i class="dot D"></i>Défaite (0 pt)</span><span><i class="ln"></i>Moyenne sur 5 matchs</span></div>
+    <div class="splits" id="splits"></div>
+  </div>
+  <p class="note" id="mnote"><sup style="color:var(--gold)">*</sup> Horaire indicatif, susceptible d'être modifié par la FFF (diffusion TV notamment). Vérifiez la veille sur fff.fr. Les horaires des matchs déjà joués ne sont pas affichés.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  Sources : <span id="src"></span>
+  · <a href="https://epreuves.fff.fr/competition/club/500650-versailles-78-fc">Page du club sur fff.fr</a>
+  · Page non officielle, réalisée par un supporter.
+</div></footer>
+
+<script>
+{
+const US='Versailles';
+fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{
+  document.getElementById('list').innerHTML='<p class="empty">Les données n’ont pas pu être chargées. Rechargez la page.</p>'});
+function start(DATA){
+const upd=new Date(DATA.updated);
+document.getElementById('upd').textContent='Mis à jour le '+upd.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'})+' à '+upd.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}).replace(':','h');
+document.getElementById('src').textContent=DATA.sources||'';
+// [date ISO, heure ou '', domicile, extérieur, score 'a-b' ou '', compétition]
+const M=DATA.matches.map(([d,h,a,b,s,c])=>{
+  const home=a===US;let res='';
+  if(s){const[x,y]=s.split('-').map(Number);const me=home?x:y,op=home?y:x;res=me>op?'V':me<op?'D':'N'}
+  return{date:new Date(d+'T'+(h||'12:00')+':00'),h,a,b,s,c,home,res,opp:home?b:a};
+});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fD=(d,o)=>d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',...o});
+const hh=h=>h.replace(':','h');
+const team=t=>t===US?`<span class="us">FC Versailles</span>`:esc(t);
+
+// stats Ligue 3
+const L3=M.filter(m=>m.s&&m.c==='Ligue 3');
+const w=L3.filter(m=>m.res==='V').length,n=L3.filter(m=>m.res==='N').length,l=L3.filter(m=>m.res==='D').length;
+let bp=0,bc=0;L3.forEach(m=>{const[x,y]=m.s.split('-').map(Number);bp+=m.home?x:y;bc+=m.home?y:x});
+document.getElementById('stats').innerHTML=
+ [[(DATA.rank?DATA.rank+'e':'–'),'classement Ligue 3','gold'],[w*3+n,'points'],[`${w}-${n}-${l}`,'V-N-D'],[`${bp}-${bc}`,'buts pour / contre']]
+ .map(([b,s,c])=>`<div class="stat ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('')+
+ `<div class="stat"><span>5 derniers</span><div class="form">${M.filter(m=>m.s).slice(-5).map(m=>`<i class="res ${m.res}" title="${esc(m.opp)} ${m.s}">${m.res}</i>`).join('')}</div></div>`;
+
+// prochain match
+const now=new Date();
+const nx=M.find(m=>!m.s&&m.date>now)||M.find(m=>!m.s);
+if(nx){
+  const days=Math.max(0,Math.ceil((new Date(nx.date.toDateString())-new Date(now.toDateString()))/864e5));
+  document.getElementById('next').innerHTML=`
+  <div class="tk-main">
+    <div class="tk-lab">Prochain match · ${esc(nx.c)}</div>
+    <div class="teams"><div class="team ${nx.a===US?'us':''}">${nx.a===US?'FC Versailles':esc(nx.a)}</div><div class="vs">VS</div><div class="team r ${nx.b===US?'us':''}">${nx.b===US?'FC Versailles':esc(nx.b)}</div></div>
+    <div class="tk-info"><span>${fD(nx.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span>${hh(nx.h)}*</span><span>${nx.home?'À domicile · Montbauron':'À l’extérieur'}</span></div>
+  </div>
+  <div class="tk-stub"><div class="cd">${days===0?'Auj.':'J-'+days}</div><small>${days===0?'C’est jour de match':days===1?'C’est demain':'avant le coup d’envoi'}</small></div>`;
+}
+
+// liste
+let F='next',H=false;
+const render=()=>{
+  let L=M.filter(m=>F==='all'||(F==='next'?!m.s:!!m.s)).filter(m=>!H||m.home);
+  if(F==='done')L=L.slice().reverse();
+  let cur='',out='';
+  for(const m of L){
+    const mo=fD(m.date,{month:'long',year:'numeric'});
+    if(mo!==cur){cur=mo;out+=`<div class="month">${mo.charAt(0).toUpperCase()+mo.slice(1)}</div>`}
+    const cup=m.c.startsWith('Coupe');
+    out+=`<div class="row">
+      <div class="d"><b>${fD(m.date,{day:'2-digit'})}</b><span>${fD(m.date,{weekday:'short',month:'short'})}</span></div>
+      <div class="m"><div class="t">${team(m.a)} – ${team(m.b)}</div>
+        <div class="c"><span class="tag ${cup?'cup':''}">${esc(m.c)}</span>${m.home?'Domicile':'Extérieur'}</div></div>
+      <div class="r">${m.s?`<span class="score">${esc(m.s)} <i class="res ${m.res}">${m.res}</i></span>`:`<span class="time">${hh(m.h)}<sup>*</sup></span>`}</div>
+    </div>`;
+  }
+  document.getElementById('list').innerHTML=out||'<p class="empty">Aucun match pour ce filtre.</p>';
+};
+// joueurs : [nom, poste, numéro, matchs, buts, passes]
+const P=(DATA.players||[]).map(([n,p,num,mj,b,a])=>({n,p,num,mj,b,a,c:b+a}));
+const maxC=Math.max(1,...P.map(x=>x.c));
+const jersey=(num,top)=>`<svg class="jer" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6h24l14 9-6 12-6-3v34H18V24l-6 3-6-12z" fill="${top?'#fff':'#0a3d9e'}"/><path d="M26 6c1 4 3 6 6 6s5-2 6-6" fill="none" stroke="#d4a53a" stroke-width="2.5"/><text x="32" y="44" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="${top?'#0a3d9e':'#fff'}">${Number(num)||''}</text></svg>`;
+document.getElementById('players').innerHTML=P.length?`<div class="pl">${P.map((x,i)=>`
+  <article class="pc ${i===0?'top':''}">
+    <span class="rk">${i+1}${i===0?'er':'e'}</span>
+    ${jersey(x.num,i===0)}
+    <h3>${esc(x.n)}</h3><div class="pos">${esc(x.p)} · n° ${Number(x.num)||'–'}</div>
+    <dl><div><dt>Matchs</dt><dd>${x.mj}</dd></div><div><dt>Buts</dt><dd>${x.b}</dd></div><div><dt>Passes déc.</dt><dd>${x.a}</dd></div></dl>
+    <div class="meter" title="${x.b} buts, ${x.a} passes décisives"><i class="g" style="width:${x.b/maxC*100}%"></i><i class="a" style="width:${x.a/maxC*100}%"></i></div>
+    <div class="sum"><b>${x.c}</b> participation${x.c>1?'s':''} à un but · ${(x.c/Math.max(1,x.mj)).toFixed(2).replace('.',',')} par match</div>
+  </article>`).join('')}</div><p class="pnote">${esc(DATA.players_note||'')}</p>`:'<p class="empty">Statistiques des joueurs indisponibles.</p>';
+
+// tendances
+let T='all';
+const $=id=>document.getElementById(id);
+const short=m=>fD(m.date,{day:'numeric',month:'short'});
+const pct=(a,t)=>t?Math.round(a/t*100):0;
+const barHTML=(v,n,d)=>{const t=v+n+d||1;return [['V',v],['N',n],['D',d]].filter(x=>x[1]).map(([k,x])=>`<i class="${k}" style="width:${x/t*100}%" title="${x} ${k==='V'?'victoire':k==='N'?'nul':'défaite'}${x>1?'s':''}"></i>`).join('')};
+const count=L=>({v:L.filter(m=>m.res==='V').length,n:L.filter(m=>m.res==='N').length,d:L.filter(m=>m.res==='D').length});
+let TL=[];
+const drawTrend=()=>{
+  TL=M.filter(m=>m.s&&(T==='all'||(T==='l3'?m.c==='Ligue 3':m.c!=='Amical')));
+  const {v,n,d}=count(TL),t=TL.length;
+  let gf=0,ga=0;TL.forEach(m=>{const[x,y]=m.s.split('-').map(Number);gf+=m.home?x:y;ga+=m.home?y:x});
+  $('vnd').innerHTML=[[v,`victoire${v>1?'s':''} · ${pct(v,t)} %`],[n,`nul${n>1?'s':''} · ${pct(n,t)} %`],[d,`défaite${d>1?'s':''} · ${pct(d,t)} %`],[`${gf}-${ga}`,`buts pour / contre sur ${t} matchs`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('vbar').innerHTML=barHTML(v,n,d);
+  // phrase de tendance
+  const pts=m=>m.res==='V'?3:m.res==='N'?1:0;
+  const last=TL.slice(-5),prev=TL.slice(-10,-5);
+  const a1=last.reduce((s,m)=>s+pts(m),0)/Math.max(1,last.length),a0=prev.length?prev.reduce((s,m)=>s+pts(m),0)/prev.length:null;
+  const lv=count(last);
+  const dir=a0===null?'':a1>a0+0.2?'La tendance est à la hausse':a1<a0-0.2?'La tendance est à la baisse':'La tendance est stable';
+  $('tlead').textContent=t?`${dir}${dir?' : ':''}${lv.v} victoire${lv.v>1?'s':''}, ${lv.n} nul${lv.n>1?'s':''} et ${lv.d} défaite${lv.d>1?'s':''} sur les ${last.length} derniers matchs, soit ${a1.toFixed(1).replace('.',',')} point${a1>=2?'s':''} par match${a0!==null?` contre ${a0.toFixed(1).replace('.',',')} sur les 5 précédents`:''}.`:'Aucun match joué pour ce filtre.';
+  // répartitions
+  const sp=(title,rows)=>`<div class="sp"><h4>${title}</h4>${rows.map(([lab,L])=>{const c=count(L);return `<div class="row2"><span>${lab}</span><div class="vbar">${barHTML(c.v,c.n,c.d)}</div><span>${c.v}-${c.n}-${c.d}</span></div>`}).join('')}</div>`;
+  const months=[...new Set(TL.map(m=>fD(m.date,{month:'long'})))];
+  $('splits').innerHTML=sp('Domicile / extérieur (V-N-D)',[['Domicile',TL.filter(m=>m.home)],['Extérieur',TL.filter(m=>!m.home)]])
+    +sp('Mois par mois (V-N-D)',months.map(mo=>[mo.charAt(0).toUpperCase()+mo.slice(1),TL.filter(m=>fD(m.date,{month:'long'})===mo)]));
+  plot();
+};
+const svg=$('chart'),tip=$('tip');
+const plot=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const L=TL,n=L.length,pad={l:28,r:12,t:14,b:30},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  if(!n){svg.innerHTML='';return}
+  const x=i=>pad.l+(n===1?iw/2:i*iw/(n-1)),y=p=>pad.t+ih-(p/3)*ih;
+  const pts=m=>m.res==='V'?3:m.res==='N'?1:0;
+  const avg=L.map((m,i)=>{const s=L.slice(Math.max(0,i-4),i+1);return s.reduce((a,b)=>a+pts(b),0)/s.length});
+  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--mute'),line=css.getPropertyValue('--line');
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  const blue=dark?'#8fb1ff':'#0a3d9e',col={V:'#1f9d55',N:'#8a93a8',D:'#d33a3a'},bg=css.getPropertyValue('--bg');
+  let g=[0,1,2,3].map(p=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(p)}" y2="${y(p)}" stroke="${line}" stroke-width="1"/><text x="${pad.l-8}" y="${y(p)+4}" text-anchor="end" font-size="12" fill="${ink}">${p}</text>`).join('');
+  // repères de mois
+  let lastMo='';const step=W<520?2:1;let k=0;
+  L.forEach((m,i)=>{const mo=fD(m.date,{month:'short'});if(mo!==lastMo){lastMo=mo;if(k++%step===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${ink}">${esc(mo)}</text>`}});
+  const path=avg.map((a,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(a).toFixed(1)}`).join('');
+  g+=`<path d="${path}" fill="none" stroke="${blue}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=L.map((m,i)=>`<circle cx="${x(i)}" cy="${y(pts(m))}" r="6" fill="${col[m.res]}" stroke="${bg}" stroke-width="2"/>`).join('');
+  g+=L.map((m,i)=>`<rect data-i="${i}" x="${x(i)-Math.max(8,iw/n/2)}" y="${pad.t}" width="${Math.max(16,iw/n)}" height="${ih}" fill="transparent"/>`).join('');
+  svg.innerHTML=g;
+  svg.onpointermove=e=>{const r=e.target.closest('rect[data-i]');if(!r){tip.hidden=true;return}const i=+r.dataset.i,m=L[i];
+    tip.innerHTML=`<b>${esc(short(m))}</b> · ${esc(m.c)}<br>${m.a===US?'Versailles':esc(m.a)} ${esc(m.s)} ${m.b===US?'Versailles':esc(m.b)}<br>Moyenne 5 matchs : ${avg[i].toFixed(1).replace('.',',')} pt`;
+    tip.style.left=Math.min(Math.max(x(i),90),W-90)+'px';tip.style.top=y(pts(m))+'px';tip.hidden=false};
+  svg.onpointerleave=()=>{tip.hidden=true};
+};
+const ro=new ResizeObserver(plot);ro.observe(svg);
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{T=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTrend()}));
+
+const show=()=>{const pl=F==='players',tr=F==='trend',mt=!pl&&!tr;
+  $('players').hidden=!pl;$('trend').hidden=!tr;$('list').hidden=!mt;$('mnote').hidden=!mt;
+  $('ttl').textContent=pl?'Les joueurs':tr?'Les tendances':'Les matchs';
+  document.querySelector('[data-h]').hidden=!mt;
+  if(mt)render();if(tr)drawTrend();};
+document.querySelectorAll('.bar .chip').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.h){H=!H;b.setAttribute('aria-pressed',H)}
+  else{F=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  show();
+}));
+render();
+}
+}
+</script>
+</body>
+</html>
