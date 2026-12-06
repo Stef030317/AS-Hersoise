@@ -137,6 +137,8 @@ footer a{color:#fff}
 .z-ranking--qualifying{--z:var(--win)}.z-ranking--qualifying--2{--z:#7cc79a}.z-ranking--qualifying--3{--z:var(--gold)}.z-ranking--qualifying--4{--z:#e9cf86}.z-ranking--relegation_playoff{--z:#f08c3a}.z-ranking--relegation{--z:var(--loss)}
 .st tr[class*="z-"] .rk{border-left-color:var(--z,transparent)}
 .tag.ucl{background:#0d1b4c;color:#fff}
+.sth{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:26px;margin:30px 0 6px}
+.sth:first-child{margin-top:4px}
 .st tr.me td{background:var(--card);font-weight:800}
 .st tr.me .tm{color:light-dark(var(--blue),var(--gold))}
 .zb{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -271,6 +273,16 @@ const S=(DATA.standings||[]);
 document.getElementById('table').innerHTML=S.length?`<div class="stw"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>D</th><th class="xs">BP</th><th class="xs">BC</th><th>Diff</th></tr></thead><tbody>${S.map(([r,tm,p,j,g,n,d,bp,bc,df,z])=>`<tr class="${z?'z-'+z:''}${tm===US?' me':''}"><td class="rk">${Number(r)}</td><td class="tm">${esc(tm)}</td><td class="pt">${Number(p)}</td><td>${Number(j)}</td><td>${Number(g)}</td><td>${Number(n)}</td><td>${Number(d)}</td><td class="xs">${Number(bp)}</td><td class="xs">${Number(bc)}</td><td>${df>0?'+'+df:Number(df)}</td></tr>`).join('')}</tbody></table></div>
 <div class="legend">${Object.entries(DATA.standings_zones||{}).map(([k,lab])=>`<span><i class="zb z-${esc(k)}"></i>${esc(lab)}</span>`).join('')}</div>
 <p class="note">Source du classement : ${esc(DATA.standings_source||'')}. Mis à jour en même temps que les matchs.</p>`:'<p class="empty">Classement indisponible pour le moment.</p>';
+// classement de la Ligue des Champions (phase de ligue), affiché sous celui de la Ligue 1
+const tblU=R=>`<div class="stw"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>D</th><th class="xs">BP</th><th class="xs">BC</th><th>Diff</th></tr></thead><tbody>${R.map(([r,tm,p,j,g,n,d,bp,bc,df,z])=>`<tr class="${z?'z-'+z:''}${tm===US?' me':''}"><td class="rk">${Number(r)}</td><td class="tm">${esc(tm)}</td><td class="pt">${Number(p)}</td><td>${Number(j)}</td><td>${Number(g)}</td><td>${Number(n)}</td><td>${Number(d)}</td><td class="xs">${Number(bp)}</td><td class="xs">${Number(bc)}</td><td>${df>0?'+'+df:Number(df)}</td></tr>`).join('')}</tbody></table></div>`;
+const SU=(DATA.standings_ucl||[]);
+if(SU.length){
+  const box=document.getElementById('table');
+  if(S.length)box.insertAdjacentHTML('afterbegin','<h3 class="sth">Ligue 1</h3>');
+  box.insertAdjacentHTML('beforeend',`<h3 class="sth">Ligue des Champions · phase de ligue</h3>${tblU(SU)}
+<div class="legend">${Object.entries(DATA.standings_ucl_zones||{}).map(([k,lab])=>`<span><i class="zb z-${esc(k)}"></i>${esc(lab)}</span>`).join('')}<span><i class="zb"></i>Éliminé</span></div>
+<p class="note">Source du classement : ${esc(DATA.standings_ucl_source||'')}.</p>`);
+}
 document.getElementById('players').innerHTML=P.length?`<div class="pl">${P.map((x,i)=>`
   <article class="pc ${i===0?'top':''}">
     <span class="rk">${i+1}${i===0?'er':'e'}</span>
