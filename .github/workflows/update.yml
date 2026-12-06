@@ -1,20 +1,20 @@
-name: Mise à jour Versailles
+name: Mise à jour PSG
 
 on:
   schedule:
     # Heures en UTC : ajouter 1 h pour Paris en hiver, 2 h en été.
-    # Jours : 0 = dimanche, 3 = mercredi, 6 = samedi.
-    # Dimanche et mercredi à 11h15 UTC = 12h15 à Paris en hiver (13h15 en été).
-    - cron: "15 11 * * 0,3"
-    # Samedi à 18h15 UTC = 19h15 à Paris en hiver (20h15 en été) : scores du jour.
-    - cron: "15 18 * * 6"
+    # Tous les jours à 11h15 UTC = 12h15 à Paris en hiver (13h15 en été).
+    - cron: "15 11 * * *"
+    # Tous les jours à 22h30 UTC = 23h30 à Paris en hiver (0h30 en été) :
+    # scores du soir (Ligue 1 et Ligue des Champions finissent vers 23h).
+    - cron: "30 22 * * *"
   workflow_dispatch: {}   # ajoute le bouton « Run workflow » dans l'onglet Actions
 
 permissions:
   contents: write
 
 concurrency:
-  group: maj-versailles
+  group: maj-psg
   cancel-in-progress: false
 
 jobs:
@@ -22,10 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # Plus utilisé : le script essaie FFF, API-Football, Foot Direct puis TheSportsDB
-      SOURCE: ${{ vars.SOURCE || 'fff' }}
       SAISON: "2026"
-      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,9 +31,7 @@ jobs:
           python-version: "3.12"
 
       - name: Installer les outils
-        run: |
-          pip install -r requirements.txt
-          python -m playwright install --with-deps chromium  # pour lire fff.fr (source n°1)
+        run: pip install requests
 
       - name: Lire les nouvelles données
         run: python scripts/update_data.py
