@@ -227,7 +227,7 @@ const L3=M.filter(m=>m.s&&m.c.startsWith('Ligue 1'));
 const w=L3.filter(m=>m.res==='V').length,n=L3.filter(m=>m.res==='N').length,l=L3.filter(m=>m.res==='D').length;
 let bp=0,bc=0;L3.forEach(m=>{const[x,y]=m.s.split('-').map(Number);bp+=m.home?x:y;bc+=m.home?y:x});
 document.getElementById('stats').innerHTML=
- [[(DATA.rank?DATA.rank+'e':'–'),'classement Ligue 1','gold'],[w*3+n,'points'],[`${w}-${n}-${l}`,'V-N-D'],[`${bp}-${bc}`,'buts pour / contre']]
+ [[(DATA.rank?DATA.rank+(DATA.rank==1?'er':'e'):'–'),'classement Ligue 1','gold'],[w*3+n,'points'],[`${w}-${n}-${l}`,'V-N-D'],[`${bp}-${bc}`,'buts pour / contre']]
  .map(([b,s,c])=>`<div class="stat ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('')+
  `<div class="stat"><span>5 derniers</span><div class="form">${M.filter(m=>m.s).slice(-5).map(m=>`<i class="res ${m.res}" title="${esc(m.opp)} ${m.s}">${m.res}</i>`).join('')}</div></div>`;
 
