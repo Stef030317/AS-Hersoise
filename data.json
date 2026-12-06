@@ -1,11 +1,406 @@
 {
- "updated": "2026-12-06T14:00+01:00",
- "sources": "En attente de la première mise à jour automatique.",
+ "updated": "2026-12-06T14:08+01:00",
+ "sources": "foot-direct.com, page de l'équipe du PSG (mise à jour automatique).",
  "rank": null,
- "matches": [],
+ "matches": [
+  [
+   "2026-08-05",
+   "",
+   "Majorque",
+   "PSG",
+   "3-0",
+   "Autre"
+  ],
+  [
+   "2026-08-08",
+   "",
+   "PSG",
+   "Manchester United FC",
+   "1-1",
+   "Autre"
+  ],
+  [
+   "2026-08-12",
+   "",
+   "PSG",
+   "Aston Villa",
+   "2-1",
+   "Autre"
+  ],
+  [
+   "2026-08-16",
+   "",
+   "Lens",
+   "PSG",
+   "1-0",
+   "Autre"
+  ],
+  [
+   "2026-08-23",
+   "",
+   "Stade Rennais FC",
+   "PSG",
+   "2-2",
+   "Autre"
+  ],
+  [
+   "2026-08-28",
+   "",
+   "Lille",
+   "PSG",
+   "2-2",
+   "Autre"
+  ],
+  [
+   "2026-09-04",
+   "",
+   "PSG",
+   "Monaco",
+   "1-2",
+   "Autre"
+  ],
+  [
+   "2026-09-09",
+   "",
+   "PSG",
+   "Slovan Bratislava",
+   "6-1",
+   "Autre"
+  ],
+  [
+   "2026-09-13",
+   "",
+   "Brest",
+   "PSG",
+   "0-1",
+   "Autre"
+  ],
+  [
+   "2026-09-20",
+   "",
+   "Marseille",
+   "PSG",
+   "1-2",
+   "Autre"
+  ],
+  [
+   "2026-10-10",
+   "",
+   "PSG",
+   "Le Mans FC",
+   "3-1",
+   "Autre"
+  ],
+  [
+   "2026-10-14",
+   "",
+   "Manchester City FC",
+   "PSG",
+   "2-4",
+   "Autre"
+  ],
+  [
+   "2026-10-17",
+   "",
+   "Strasbourg",
+   "PSG",
+   "1-3",
+   "Autre"
+  ],
+  [
+   "2026-10-20",
+   "",
+   "PSG",
+   "Barcelone",
+   "4-2",
+   "Autre"
+  ],
+  [
+   "2026-10-26",
+   "",
+   "PSG",
+   "Lyon",
+   "2-0",
+   "Autre"
+  ],
+  [
+   "2026-10-30",
+   "",
+   "Le Havre",
+   "PSG",
+   "1-5",
+   "Autre"
+  ],
+  [
+   "2026-11-03",
+   "",
+   "Villarreal",
+   "PSG",
+   "0-6",
+   "Autre"
+  ],
+  [
+   "2026-11-07",
+   "",
+   "PSG",
+   "Troyes",
+   "1-0",
+   "Autre"
+  ],
+  [
+   "2026-11-21",
+   "",
+   "OGC Nice",
+   "PSG",
+   "2-3",
+   "Autre"
+  ],
+  [
+   "2026-11-25",
+   "",
+   "PSG",
+   "AS Rome",
+   "2-2",
+   "Autre"
+  ],
+  [
+   "2026-11-28",
+   "",
+   "PSG",
+   "Lorient",
+   "2-0",
+   "Autre"
+  ],
+  [
+   "2026-12-04",
+   "",
+   "Toulouse",
+   "PSG",
+   "0-2",
+   "Autre"
+  ],
+  [
+   "2026-12-08",
+   "21:00",
+   "Aston Villa",
+   "PSG",
+   "",
+   "Ligue des Champions · J6"
+  ],
+  [
+   "2026-12-12",
+   "17:15",
+   "PSG",
+   "Paris FC",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2026-12-16",
+   "17:00",
+   "PSG",
+   "?",
+   "",
+   "Coupe intercontinentale de la FIFA"
+  ],
+  [
+   "2026-12-19",
+   "21:00",
+   "Saint-Pierre Milizac",
+   "PSG",
+   "",
+   "Coupe de France · 32èmes de finale"
+  ],
+  [
+   "2027-01-03",
+   "20:45",
+   "Lens",
+   "PSG",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2027-01-16",
+   "17:15",
+   "Angers",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-01-20",
+   "21:00",
+   "Côme",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-01-23",
+   "20:45",
+   "PSG",
+   "AJ Auxerre",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-01-27",
+   "21:00",
+   "PSG",
+   "Galatasaray SK",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-01-30",
+   "17:15",
+   "Monaco",
+   "PSG",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2027-02-07",
+   "20:45",
+   "PSG",
+   "Marseille",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-02-13",
+   "20:00",
+   "Le Mans FC",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-02-20",
+   "20:00",
+   "PSG",
+   "Brest",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2027-02-28",
+   "20:45",
+   "PSG",
+   "Lens",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-03-06",
+   "20:00",
+   "PSG",
+   "Stade Rennais FC",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2027-03-13",
+   "20:00",
+   "AJ Auxerre",
+   "PSG",
+   "",
+   "Ligue 1"
+  ],
+  [
+   "2027-03-20",
+   "20:00",
+   "PSG",
+   "Strasbourg",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-04-03",
+   "21:00",
+   "Paris FC",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-04-10",
+   "21:00",
+   "PSG",
+   "Le Havre",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-04-17",
+   "21:00",
+   "PSG",
+   "Lille",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-04-24",
+   "21:00",
+   "Lorient",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-05-01",
+   "21:00",
+   "PSG",
+   "Angers",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-05-09",
+   "20:45",
+   "Lyon",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-05-16",
+   "21:00",
+   "PSG",
+   "OGC Nice",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-05-22",
+   "21:00",
+   "Troyes",
+   "PSG",
+   "",
+   "Autre"
+  ],
+  [
+   "2027-05-29",
+   "21:00",
+   "PSG",
+   "Toulouse",
+   "",
+   "Autre"
+  ]
+ ],
  "players": [],
  "standings": [],
  "standings_zones": {},
  "standings_source": "",
- "fd_comp": {}
+ "fd_comp": {
+  "2869161897158350399": "Ligue des Champions · J6",
+  "7194664593900282925": "Ligue 1",
+  "4913419416551196320": "Coupe intercontinentale de la FIFA",
+  "8524004619664869631": "Coupe de France · 32èmes de finale",
+  "6105079711852027173": "Ligue 1",
+  "5030242551131978965": "Ligue 1",
+  "2844612737200478138": "Ligue 1",
+  "1663143306484968246": "Ligue 1",
+  "245367585849949407": "Ligue 1"
+ }
 }
