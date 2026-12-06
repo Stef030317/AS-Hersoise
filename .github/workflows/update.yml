@@ -33,7 +33,7 @@ jobs:
       - name: Installer les outils
         run: |
           pip install -r requirements.txt
-          if [ "$SOURCE" = "fff" ]; then python -m playwright install --with-deps chromium; fi
+          python -m playwright install --with-deps chromium  # pour lire fff.fr (source n°1)
 
       - name: Lire les nouvelles données
         run: python scripts/update_data.py
