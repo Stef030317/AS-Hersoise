@@ -8,7 +8,8 @@ Quatre sources, essayées dans cet ordre (on passe à la suivante si une source 
   2. API-Football : seulement si la clé API_FOOTBALL_KEY existe (secret GitHub).
                     Attention : la formule gratuite n'ouvre pas la saison en cours.
   3. Foot Direct  : page publique du club sur foot-direct.com. Complète les scores
-                    des matchs terminés et le classement (sans refaire le calendrier).
+                    des matchs terminés, met à jour la date et l'heure des matchs à venir
+                    et le classement (sans ajouter ni supprimer de match).
   4. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
                     scores manquants des matchs passés et le classement (top 5).
 
@@ -298,6 +299,7 @@ FOOTDIRECT_URL = os.environ.get("FOOTDIRECT_URL", "https://www.foot-direct.com/e
 
 def maj_footdirect(data: dict) -> str:
     """Complète les scores des matchs terminés et le classement depuis la page publique du club."""
+    import difflib
     import requests
     from datetime import date as Date
 
@@ -313,7 +315,7 @@ def maj_footdirect(data: dict) -> str:
     for m in re.finditer(r'data-status="played"\s+data-matchid="(\d+)"', html):
         if m.group(1) in vus:
             continue
-        bloc = html[m.end(): m.end() + 4000]
+        bloc = html[m.end(): m.end() + 4000].split('data-status="', 1)[0]  # sans déborder sur le match suivant
         d = re.search(r"match__topDate[^>]*>\s*\w+\s+(\d{1,2})/(\d{1,2})", bloc)
         noms = re.findall(r'match__team--(?:home|away).*?alt="([^"]+)"', bloc, re.S)
         buts = re.findall(r"match__score[^>]*>\s*(?:<strong>)?\s*(\d+)", bloc)
@@ -350,13 +352,68 @@ def maj_footdirect(data: dict) -> str:
         else:
             print(f"Match du {date_fd} ({dom_fd}-{ext_fd}) absent de data.json : ignoré.")
 
+    # Matchs à venir : on reprend la date et l'heure annoncées (changements de programmation TV)
+    a_venir = {}
+    for m in re.finditer(r'data-status="fixture"\s+data-matchid="(\d+)"', html):
+        bloc = html[m.end(): m.end() + 4000].split('data-status="', 1)[0]
+        noms = re.findall(r'match__team--(?:home|away).*?alt="([^"]+)"', bloc, re.S)
+        jour = re.search(r'data-date="(\d{4})(\d{2})(\d{2})"', bloc)
+        heure = re.search(r"match__dateTime[^>]*>\s*(\d{1,2}):(\d{2})", bloc)
+        if len(noms) < 2 or not jour:
+            continue  # équipes pas encore connues
+        if m.group(1) in a_venir and not heure:
+            continue  # on garde la version qui a une heure
+        a_venir[m.group(1)] = (
+            Date(int(jour.group(1)), int(jour.group(2)), int(jour.group(3))),
+            joli_nom(noms[0]), joli_nom(noms[1]),
+            f"{int(heure.group(1)):02d}:{heure.group(2)}" if heure else "",
+        )
+
+    def cle(nom: str) -> str:
+        mots = re.sub(r"[^A-Z0-9 ]", " ", sans_accents(nom).upper()).split()
+        return " ".join(w for w in mots if w not in {"FC", "US", "SC", "AS", "SM", "RC", "AC", "VF", "VFC", "FBBP"})
+
+    aujourdhui = datetime.now(TZ).date()
+    deplaces = 0
+    for date_fd, dom_fd, ext_fd, heure_fd in a_venir.values():
+        if US not in (dom_fd, ext_fd) or date_fd < aujourdhui:
+            continue
+        domicile = dom_fd == US
+        adv = cle(ext_fd if domicile else dom_fd)
+        meilleur, note_max = None, 0.6
+        for m in data.get("matches", []):
+            if m[4] or (m[2] == US) != domicile:
+                continue
+            try:
+                d = datetime.strptime(m[0], "%Y-%m-%d").date()
+            except ValueError:
+                continue
+            if abs((d - date_fd).days) > 21:  # même match = à moins de 3 semaines d'écart
+                continue
+            autre = cle(m[3] if domicile else m[2])
+            note = 1.0 if (adv and autre and (adv in autre or autre in adv)) else difflib.SequenceMatcher(None, adv, autre).ratio()
+            if note > note_max:
+                meilleur, note_max = m, note
+        if meilleur is None:
+            print(f"Match à venir du {date_fd} ({dom_fd}-{ext_fd}) absent de data.json : ignoré.")
+            continue
+        nouvelle = date_fd.isoformat()
+        if meilleur[0] != nouvelle or (heure_fd and meilleur[1] != heure_fd):
+            print(f"Horaire mis à jour : {meilleur[2]}-{meilleur[3]} {meilleur[0]} {meilleur[1]} -> {nouvelle} {heure_fd or meilleur[1]}")
+            meilleur[0] = nouvelle
+            if heure_fd:
+                meilleur[1] = heure_fd
+            deplaces += 1
+    data["matches"].sort(key=lambda x: x[0])
+
     # Classement : « Versailles occupe actuellement la 4e position »
     texte = re.sub(r"<[^>]+>", " ", html)
     rang = re.search(r"occupe actuellement la (\d{1,2})e position", texte)
     if rang:
         data["rank"] = int(rang.group(1))
     data["sources"] = "foot-direct.com (complément automatique, FFF indisponible)."
-    return f"{len(termines)} matchs terminés lus sur foot-direct.com, {changes} score(s) ajouté(s) ou corrigé(s)"
+    return (f"{len(termines)} matchs terminés lus sur foot-direct.com, {changes} score(s) ajouté(s) ou corrigé(s), "
+            f"{deplaces} date(s)/heure(s) de match à venir mise(s) à jour")
 
 # ---------------------------------------------------------------- source TheSportsDB (complément gratuit)
 TSDB_KEY = os.environ.get("THESPORTSDB_KEY", "").strip() or "123"
