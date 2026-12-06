@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-01T12:25:00+01:00",
- "sources": "FFF (tirage des 32es de la Coupe de France) ; calendrier Ligue 3 relayé par foot-direct.com et TV78. Pages « Épreuves » de fff.fr indisponibles lors de cette mise à jour.",
- "rank": 3,
+ "updated": "2026-12-06T12:52+01:00",
+ "sources": "TheSportsDB (complément automatique, FFF indisponible).",
+ "rank": 4,
  "matches": [
   [
    "2026-07-08",
@@ -141,10 +141,10 @@
   ],
   [
    "2026-12-05",
-   "14:45",
+   "",
    "Paris 13 Atletico",
    "Versailles",
-   "",
+   "2-2",
    "Ligue 3"
   ],
   [
@@ -358,5 +358,6 @@
    1,
    1
   ]
- ]
+ ],
+ "api_team_id": 3131
 }
