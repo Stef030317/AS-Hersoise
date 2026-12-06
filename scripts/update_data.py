@@ -409,10 +409,51 @@ def maj_tsdb(data: dict) -> str:
     data["sources"] = "TheSportsDB (complément automatique, FFF indisponible)."
     return f"{trouves} score(s) complété(s) via TheSportsDB"
 
+# ---------------------------------------------------------------- classement complet de la Ligue 3
+CLASSEMENT_URL = os.environ.get("CLASSEMENT_URL", "https://www.foot-direct.com/france/ligue-3/classement")
+ZONES = {"ranking--qualifying": "promo", "ranking--qualifying--2": "playoff", "ranking--relegation": "releg"}
+
+def maj_classement(data: dict) -> str:
+    """Lit le classement complet (18 équipes) sur foot-direct.com et le range dans data["standings"]."""
+    import requests
+
+    r = requests.get(CLASSEMENT_URL, timeout=30, headers={
+        "User-Agent": "Mozilla/5.0 (mise a jour automatique FC Versailles)",
+        "Accept-Language": "fr-FR,fr;q=0.9",
+    })
+    r.raise_for_status()
+    html = r.text
+    debut = html.find("<tbody", html.find("<table"))
+    fin = html.find("</tbody>", debut)
+    if debut < 0 or fin < 0:
+        raise RuntimeError("tableau du classement introuvable (la page a peut-être changé).")
+    nettoie = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
+    lignes = []
+    for attrs, contenu in re.findall(r"<tr([^>]*)>(.*?)</tr>", html[debut:fin], re.S):
+        cases = [nettoie(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", contenu, re.S)]
+        # cases : évolution, rang, équipe, Pts, J, G, N, D, BP, BC, DIF
+        if len(cases) < 11 or not cases[1].isdigit():
+            continue
+        classe = re.search(r'class="([^"]*)"', attrs)
+        zone = ZONES.get(classe.group(1).strip(), "") if classe else ""
+        try:
+            chiffres = [int(x) for x in cases[3:11]]
+        except ValueError:
+            continue
+        lignes.append([int(cases[1]), cases[2], *chiffres, zone])
+    if len(lignes) < 10:
+        raise RuntimeError(f"seulement {len(lignes)} équipes lues dans le classement.")
+    data["standings"] = lignes
+    data["standings_source"] = "foot-direct.com, classement général de la Ligue 3"
+    for ligne in lignes:
+        if "VERSAILLES" in ligne[1].upper():
+            data["rank"] = ligne[0]
+    return f"classement complet lu ({len(lignes)} équipes)"
+
 # ---------------------------------------------------------------- programme
 def main() -> int:
     data = charger()
-    avant = json.dumps({k: data.get(k) for k in ("matches", "rank", "players")}, ensure_ascii=False)
+    avant = json.dumps({k: data.get(k) for k in ("matches", "rank", "players", "standings")}, ensure_ascii=False)
     etapes = [("FFF", maj_fff)]
     if os.environ.get("API_FOOTBALL_KEY", "").strip():
         etapes.append(("API-Football", maj_api))
@@ -427,14 +468,17 @@ def main() -> int:
         except Exception as e:
             print(f"⚠️  {nom} indisponible : {e}")
     if bilan is None:
-        print("⚠️  Aucune source n'a fonctionné, data.json n'est pas modifié.")
-        return 0  # pas d'échec rouge : on réessaiera à la prochaine exécution
-    apres = json.dumps({k: data.get(k) for k in ("matches", "rank", "players")}, ensure_ascii=False)
+        print("⚠️  Aucune source n'a fonctionné pour les matchs.")
+    try:  # le classement complet est lu à chaque fois, indépendamment des matchs
+        print(maj_classement(data))
+    except Exception as e:
+        print(f"⚠️  Classement complet non mis à jour (on garde l'ancien) : {e}")
+    apres = json.dumps({k: data.get(k) for k in ("matches", "rank", "players", "standings")}, ensure_ascii=False)
     if avant == apres:
-        print(f"Rien de nouveau ({bilan}).")
+        print(f"Rien de nouveau ({bilan or 'aucune source pour les matchs'}).")
         return 0
     enregistrer(data)
-    print(f"✅ data.json mis à jour : {bilan}.")
+    print(f"✅ data.json mis à jour : {bilan or 'classement seulement'}.")
     return 0
 
 
