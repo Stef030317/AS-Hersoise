@@ -1,35 +1,23 @@
 #!/usr/bin/env python3
 """
-Met à jour data.json (calendrier, scores, classement) du Paris Saint-Germain.
-Compétitions suivies : Ligue 1, Ligue des Champions, Coupe de France
-(et Trophée des Champions / matchs amicaux s'ils apparaissent).
+Met à jour data.json (calendrier, scores, classement) des équipes U15 - U14 masculines
+de l'A.S. Hersoise (équipe 1 et équipe 2).
 
-Sources, essayées dans cet ordre (on passe à la suivante si une source échoue) :
-  1. Foot Direct  : page publique de l'équipe sur foot-direct.com. Reconstruit tout
-                    le calendrier (matchs joués + à venir, dates, heures, scores) ;
-                    la compétition de chaque match est lue sur sa page de match.
-  2. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
-                    scores manquants des matchs passés de Ligue 1.
+Source : le site public de la FFF (epreuves.fff.fr), lu comme le ferait un visiteur,
+avec un navigateur automatique (Playwright) :
+  - page « Résultats / Calendrier » de chaque équipe, mois par mois
+    (matchs joués et à venir, scores, compétitions : championnat de district, coupes) ;
+  - page « Classement » du championnat en cours de chaque équipe.
 
-Les classements de la Ligue 1 et de la Ligue des Champions (phase de ligue)
-sont lus à chaque exécution sur foot-direct.com.
-
-Remarque : le site de la FFF (epreuves.fff.fr) ne couvre ni la Ligue 1 (gérée par
-la LFP) ni la Ligue des Champions (UEFA) ; il n'est donc pas utilisé ici.
-
-Garde-fous : si une source est en panne ou renvoie trop peu de matchs,
-le fichier n'est PAS modifié (la page garde les dernières données valides).
+Garde-fous : si la FFF est en panne ou si une équipe renvoie trop peu de matchs,
+les données de cette équipe ne sont PAS modifiées (la page garde les dernières valides).
 
 Usage local :  python scripts/update_data.py
 """
-import html as htmllib
 import json
-import os
 import re
 import sys
-import time
 import unicodedata
-from datetime import date as Date
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -38,19 +26,33 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data.json"
 TZ = ZoneInfo("Europe/Paris")
-SAISON = int(os.environ.get("SAISON", "2026"))  # 2026 = saison 2026-2027
+FFF = "https://epreuves.fff.fr"
+CLUB = "/competition/club/537942-hersoise-as"
+US = "AS Hersoise"  # nom affiché pour le club
 
-US = "PSG"  # nom utilisé dans data.json et sur la page pour le club
-MIN_MATCHS = 10  # en dessous, on considère que la lecture a échoué
-MAX_PAGES_MATCH = 15  # pages de match lues au plus par exécution (le site limite les requêtes)
-
-FOOTDIRECT_URL = os.environ.get("FOOTDIRECT_URL", "https://www.foot-direct.com/equipe/psg")
-FOOTDIRECT_BASE = "https://www.foot-direct.com"
-CLASSEMENT_URL = os.environ.get("CLASSEMENT_URL", "https://www.foot-direct.com/france/ligue-1/classement")
-ENTETES = {
-    "User-Agent": "Mozilla/5.0 (mise a jour automatique page supporter PSG)",
-    "Accept-Language": "fr-FR,fr;q=0.9",
+# Équipes suivies : clé -> (nom affiché, identifiant FFF de l'équipe)
+EQUIPES = {
+    "1": ("U15 - U14 · Équipe 1", "2026_18704_U15_4"),
+    "2": ("U15 - U14 · Équipe 2", "2026_18704_U15_6"),
 }
+MIN_MATCHS = 2  # en dessous, on considère que la lecture a échoué
+MAX_MOIS = 12   # mois parcourus au plus dans chaque sens
+
+MOIS = {
+    "janv": 1, "jan": 1, "fevr": 2, "fev": 2, "mars": 3, "mar": 3, "avr": 4, "mai": 5,
+    "juin": 6, "juil": 7, "aout": 8, "sept": 9, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+RE_DATE = re.compile(r"(\d{1,2})\s+([a-zéèûô]+)\.?\s+(\d{4})(?:\s*-\s*(\d{1,2})h(\d{2}))?", re.I)
+
+# Extraction d'une carte de match dans la page (sélecteurs du site de la FFF)
+JS_CARTES = """() => [...document.querySelectorAll('app-match-score')].map(c => ({
+  date: (c.querySelector('.schedule-match') || {}).textContent || '',
+  comp: ((c.querySelector('app-match-score-competition a') || {}).innerText || ''),
+  noms: [...c.querySelectorAll('.equipe-name')].map(e => e.textContent.trim()),
+  buts: [...c.querySelectorAll('.digit')].map(e => e.textContent.trim()),
+  lien: [...c.querySelectorAll('a')].map(a => a.getAttribute('href') || '').find(h => h.includes('/competition/match/')) || '',
+  comp_lien: [...c.querySelectorAll('a')].map(a => a.getAttribute('href') || '').find(h => h.includes('/competition/engagement/')) || ''
+}))"""
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -58,49 +60,48 @@ def sans_accents(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
 
-def nettoie(s: str) -> str:
-    return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
-
-
 def joli_nom(brut: str) -> str:
-    nom = nettoie(brut)
-    cle = sans_accents(nom).upper()
-    if "PARIS SAINT" in cle or cle in {"PSG", "PARIS SG", "PARIS S-G"}:
+    nom = re.sub(r"\s+", " ", brut).strip()
+    if "HERSOISE" in sans_accents(nom).upper():
         return US
     return nom
 
 
-def cle_nom(nom: str) -> str:
-    """Nom simplifié pour comparer deux écritures d'un même club (« OGC Nice » ~ « Nice »)."""
-    mots = re.sub(r"[^A-Z0-9 ]", " ", sans_accents(nom).upper()).split()
-    return " ".join(w for w in mots if w not in {"FC", "SC", "AS", "AJ", "OGC", "RC", "OL", "OM", "SCO", "SM", "AC", "SK", "CF"})
+def lire_date(texte: str):
+    m = RE_DATE.search(texte or "")
+    if not m:
+        return None, ""
+    j, mois_txt, an, h, mn = m.groups()
+    mois = MOIS.get(sans_accents(mois_txt).lower().rstrip("."))
+    if not mois:
+        return None, ""
+    heure = f"{int(h):02d}:{mn}" if h else ""
+    return f"{int(an):04d}-{mois:02d}-{int(j):02d}", heure
 
 
-def joli_competition(comp: str, phase: str = "") -> str:
-    c = sans_accents(htmllib.unescape(comp)).upper()
-    p = htmllib.unescape(phase).strip()
-    ps = sans_accents(p).upper()
-    if "AMICA" in c or "FRIENDL" in c:
+def joli_competition(texte: str) -> str:
+    """« U15 DISTRICT A - U15 - U14 Journée 4 » -> « Championnat · J4 » ;
+    « Coupe Occitanie U15 EURO-SPORTRING - U15 - U14 1er Tour » -> « Coupe Occitanie · 1er tour »."""
+    t = re.sub(r"\s+", " ", texte).strip()
+    nom, _, suite = t.partition(" - U15 - U14")
+    suite = suite.strip()
+    T = sans_accents(nom).upper()
+    if "COUPE" in T:
+        mots = [m for m in nom.split() if not re.fullmatch(r"U\d+|EURO-SPORTRING|DISTRICTS?", m, re.I)]
+        coupe = " ".join(mots).title().replace("De ", "de ")
+        return f"{coupe} · {suite.lower()}" if suite else coupe
+    if "AMICA" in T:
         return "Amical"
-    if "LIGUE 1" in c:
-        return "Ligue 1"
-    if "CHAMPIONS" in c and "TROPHEE" not in c:
-        j = re.search(r"JOURNEE\s+(\d+)", ps)
-        if j:
-            return f"Ligue des Champions · J{j.group(1)}"
-        return f"Ligue des Champions · {p.lower()}" if p else "Ligue des Champions"
-    if "COUPE DE FRANCE" in c:
-        return f"Coupe de France · {p.lower()}" if p and "JOURNEE" not in ps else "Coupe de France"
-    if "TROPHEE" in c:
-        return "Trophée des Champions"
-    if "SUPER" in c:
-        return "Supercoupe d'Europe"
-    return nettoie(comp) or "Autre"
+    j = re.search(r"Journ[ée]e\s+(\d+)", suite, re.I)
+    return f"Championnat · J{j.group(1)}" if j else "Championnat"
 
 
 def charger() -> dict:
-    with open(DATA_FILE, encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(DATA_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
 
 
 def enregistrer(data: dict) -> None:
@@ -110,235 +111,145 @@ def enregistrer(data: dict) -> None:
         f.write("\n")
 
 
-def telecharger(url: str, essais: int = 4) -> str:
-    """Télécharge une page ; si le site répond 429 (« ralentissez »), on patiente puis on réessaie."""
-    import requests
-
-    for n in range(essais):
-        r = requests.get(url, timeout=30, headers=ENTETES)
-        if r.status_code != 429:
-            r.raise_for_status()
-            return r.text
-        attente = 20 * (n + 1)
-        print(f"foot-direct.com demande de ralentir : pause de {attente} s…")
-        time.sleep(attente)
-    r.raise_for_status()
-    return r.text
-
-
-# ---------------------------------------------------------------- source 1 : Foot Direct
-def lire_matchs_footdirect(page: str) -> dict:
-    """Renvoie {id_match: {...}} pour tous les matchs (joués et à venir) de la page équipe."""
-    matchs = {}
-    for m in re.finditer(r'data-status="(played|fixture)"\s+data-matchid="(\d+)"', page):
-        statut, ident = m.group(1), m.group(2)
-        bloc = page[m.end(): m.end() + 5000].split('data-status="', 1)[0]  # sans déborder
-        noms = re.findall(r'match__team--(?:home|away).*?alt="([^"]+)"', bloc, re.S)
-        jour = re.search(r'data-date="(\d{4})(\d{2})(\d{2})"', bloc)
-        lien = re.search(r'href="(/live/[^"]+)"', bloc)
-        if len(noms) < 2 or not jour:
-            continue  # équipes pas encore connues, ou bloc incomplet
-        buts = re.findall(r"match__score[^>]*>\s*(?:<strong>)?\s*(\d+)", bloc)
-        heure = re.search(r"match__dateTime[^>]*>\s*(\d{1,2}):(\d{2})", bloc)
-        info = {
-            "date": f"{jour.group(1)}-{jour.group(2)}-{jour.group(3)}",
-            "heure": f"{int(heure.group(1)):02d}:{heure.group(2)}" if heure else "",
-            "dom": joli_nom(noms[0]),
-            "ext": joli_nom(noms[1]),
-            "score": f"{buts[0]}-{buts[1]}" if statut == "played" and len(buts) >= 2 else "",
-            "lien": lien.group(1) if lien else "",
-        }
-        ancien = matchs.get(ident)
-        # Une même rencontre peut apparaître deux fois (résumé + liste) : on garde la plus complète
-        if ancien is None or (not ancien["heure"] and info["heure"]) or (not ancien["score"] and info["score"]):
-            matchs[ident] = info
-    return matchs
+def carte_vers_match(c: dict):
+    """Transforme une carte lue sur la page en [date, heure, dom, ext, score, compétition]."""
+    date, heure = lire_date(c.get("date", ""))
+    noms = c.get("noms") or []
+    if not date or len(noms) < 2:
+        return None, None
+    dom, ext = joli_nom(noms[0]), joli_nom(noms[1])
+    if US not in (dom, ext):
+        return None, None
+    buts = [b for b in (c.get("buts") or []) if b.isdigit()]
+    score = f"{buts[0]}-{buts[1]}" if len(buts) >= 2 else ""
+    ident = (c.get("lien") or "").rstrip("/").split("/")[-1].split("-")[0] or f"{date}-{dom}-{ext}"
+    return ident, [date, "" if score else heure, dom, ext, score, joli_competition(c.get("comp", ""))]
 
 
-def competition_du_match(lien: str) -> str:
-    page = nettoie(telecharger(FOOTDIRECT_BASE + lien))
-    comp = re.search(r"Compétition\s+(.{2,60}?)\s+Saison\b", page)
-    phase = re.search(r"Phase\s+(.{2,60}?)\s+(?:Affluence|Code|Zone|Equipe|Équipe)\b", page)
-    if not comp:
-        raise ValueError("compétition introuvable")
-    return joli_competition(comp.group(1), phase.group(1) if phase else "")
-
-
-def maj_footdirect(data: dict) -> str:
-    matchs = lire_matchs_footdirect(telecharger(FOOTDIRECT_URL))
-    matchs = {k: v for k, v in matchs.items() if US in (v["dom"], v["ext"])}
-    if len(matchs) < MIN_MATCHS:
-        raise RuntimeError(f"seulement {len(matchs)} matchs lus sur foot-direct.com : lecture jugée incomplète.")
-
-    cache = data.setdefault("fd_comp", {})  # id du match -> compétition (évite de relire les pages)
-    lus = 0
-    # on lit d'abord les matchs les plus proches dans le temps
-    aujourdhui = datetime.now(TZ).date()
-    a_lire = sorted((k for k, v in matchs.items() if k not in cache and v["lien"]),
-                    key=lambda k: abs((Date.fromisoformat(matchs[k]["date"]) - aujourdhui).days))
-    for ident in a_lire[:MAX_PAGES_MATCH]:
-        info = matchs[ident]
-        try:
-            time.sleep(3)  # politesse envers le site
-            cache[ident] = competition_du_match(info["lien"])
-            lus += 1
-        except Exception as e:
-            print(f"Compétition non lue pour {info['dom']}-{info['ext']} ({info['date']}) : {e}")
-            break  # le site sature : on reprendra à la prochaine exécution
-    restants = len(a_lire) - lus
-    if restants > 0:
-        print(f"{restants} compétition(s) restent à lire : elles le seront aux prochaines exécutions.")
-
-    # Secours : un adversaire présent au classement de Ligue 1 = match de Ligue 1 (provisoire)
-    equipes_l1 = {cle_nom(l[1]) for l in data.get("standings", []) if l[1] != US}
-
-    def devine(adv: str) -> str:
-        a = cle_nom(adv)
-        return "Ligue 1" if a and any(e and (e in a or a in e) for e in equipes_l1) else ""
-
-    nouveaux = []
-    for ident, info in matchs.items():
-        comp = cache.get(ident, "")
-        if not comp:  # on réutilise l'ancienne valeur si le match existait déjà
-            ancien = next((m for m in data.get("matches", [])
-                           if m[2] == info["dom"] and m[3] == info["ext"]
-                           and abs((Date.fromisoformat(m[0]) - Date.fromisoformat(info["date"])).days) <= 21), None)
-            comp = ancien[5] if ancien and ancien[5] != "Autre" else ""
-        if not comp:
-            comp = devine(info["ext"] if info["dom"] == US else info["dom"]) or "Autre"
-        heure = "" if info["score"] else info["heure"]
-        nouveaux.append([info["date"], heure, info["dom"], info["ext"], info["score"], comp])
-    nouveaux.sort(key=lambda m: (m[0], m[1]))
-
-    # on ne garde dans le cache que les matchs encore présents
-    data["fd_comp"] = {k: v for k, v in cache.items() if k in matchs}
-    data["matches"] = nouveaux
-    data["sources"] = "foot-direct.com, page de l'équipe du PSG (mise à jour automatique)."
-    joues = sum(1 for m in nouveaux if m[4])
-    return f"{len(nouveaux)} matchs lus sur foot-direct.com ({joues} joués), {lus} compétition(s) lue(s)"
-
-
-# ---------------------------------------------------------------- source 2 : TheSportsDB (complément)
-TSDB_KEY = os.environ.get("THESPORTSDB_KEY", "").strip() or "123"
-TSDB = f"https://www.thesportsdb.com/api/v1/json/{TSDB_KEY}"
-NOMS_TSDB = {US: "Paris SG"}  # noms affichés -> noms TheSportsDB, quand ils diffèrent
-
-
-def tsdb(chemin: str, **params):
-    import requests
-
-    time.sleep(2.1)  # formule gratuite : 30 requêtes par minute au maximum
-    r = requests.get(f"{TSDB}/{chemin}", params=params, timeout=30)
-    r.raise_for_status()
-    return r.json()
-
-
-def maj_tsdb(data: dict) -> str:
-    """Complète les scores manquants des matchs déjà joués, sans toucher au calendrier."""
-    saison = f"{SAISON}-{SAISON + 1}"
-    aujourdhui = datetime.now(TZ).strftime("%Y-%m-%d")
-    trouves = 0
-    for m in data.get("matches", []):
-        date, dom, ext, score = m[0], m[2], m[3], m[4]
-        if score or date >= aujourdhui:
-            continue
-        for d_nom, e_nom in {(NOMS_TSDB.get(dom, dom), NOMS_TSDB.get(ext, ext)), (dom, ext)}:
-            evts = tsdb("searchevents.php", e=f"{d_nom} vs {e_nom}".replace(" ", "_"), s=saison).get("event") or []
-            ev = next((e for e in evts
-                       if e.get("dateEvent") == date
-                       and e.get("strStatus") in {"FT", "AET", "PEN", "Match Finished"}
-                       and e.get("intHomeScore") not in (None, "")
-                       and e.get("intAwayScore") not in (None, "")), None)
-            if ev:
-                m[4] = f"{ev['intHomeScore']}-{ev['intAwayScore']}"
-                m[1] = ""
-                trouves += 1
-                break
-    data["sources"] = "TheSportsDB (complément automatique, foot-direct.com indisponible)."
-    return f"{trouves} score(s) complété(s) via TheSportsDB"
-
-
-# ---------------------------------------------------------------- classements (Ligue 1 et Ligue des Champions)
-CLASSEMENT_UCL_URL = os.environ.get(
-    "CLASSEMENT_UCL_URL", "https://www.foot-direct.com/europe/ligue-des-champions-uefa/classement")
-
-
-def lire_classement(url: str) -> tuple:
-    """Lit le premier tableau de classement d'une page foot-direct.com et sa légende des zones."""
-    page = telecharger(url)
-    debut = page.find("<tbody", page.find("<table"))
-    fin = page.find("</tbody>", debut)
-    if debut < 0 or fin < 0:
-        raise RuntimeError("tableau du classement introuvable (la page a peut-être changé).")
+def classement_depuis_html(page_html: str) -> list:
+    """Lit le classement intégré à la page publique « Classement » d'une compétition."""
+    m = re.search(r'<script id="ng-state" type="application/json">(.*?)</script>', page_html, re.S)
+    if not m:
+        raise RuntimeError("données du classement absentes de la page.")
+    etat = json.loads(m.group(1))
+    cle = next((k for k in etat if "classement_journees" in k), None)
+    if not cle:
+        raise RuntimeError("classement introuvable dans la page.")
+    corps = etat[cle].get("body", etat[cle].get("b", etat[cle]))
+    journees = corps.get("hydra:member") or []
+    if not journees:
+        raise RuntimeError("classement vide.")
+    # on prend la journée la plus récente (identifiant « compétition_phase_groupe_journée »)
+    derniere = max(journees, key=lambda j: int(str(j.get("id", "0")).split("_")[-1] or 0))
     lignes = []
-    for attrs, contenu in re.findall(r"<tr([^>]*)>(.*?)</tr>", page[debut:fin], re.S):
-        cases = [nettoie(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", contenu, re.S)]
-        # cases : évolution, rang, équipe, Pts, J, G, N, D, BP, BC, DIF
-        if len(cases) < 11 or not cases[1].isdigit():
-            continue
-        classe = re.search(r'class="([^"]*)"', attrs)
-        zone = classe.group(1).strip() if classe else ""
+    for e in derniere.get("donneesFormatees") or []:
         try:
-            chiffres = [int(x) for x in cases[3:11]]
-        except ValueError:
+            lignes.append([
+                int(e["placeAffichage"]), joli_nom(e.get("nomEquipe", "")),
+                int(e["points"]), int(e["nbMatch"]), int(e["nbMatchGagne"]), int(e["nbMatchNul"]),
+                int(e["nbMatchPe"]), int(e["nbButPour"]), int(e["nbButContre"]), int(e["diffBut"]), "",
+            ])
+        except (KeyError, ValueError, TypeError):
             continue
-        lignes.append([int(cases[1]), joli_nom(cases[2]), *chiffres, zone])
-    if len(lignes) < 10:
-        raise RuntimeError(f"seulement {len(lignes)} équipes lues dans le classement.")
-    # Légende des zones : <li class="ranking--qualifying">UEFA Champions League</li>
-    legende = page[fin: fin + 4000]
-    zones = {c: nettoie(t) for c, t in re.findall(r'<li class="(ranking--[^"]+)"[^>]*>(.*?)</li>', legende, re.S)}
-    return lignes, zones
+    lignes.sort(key=lambda l: l[0])
+    return lignes
 
 
-def maj_classement(data: dict) -> str:
-    """Classement complet de la Ligue 1 -> data["standings"]."""
-    lignes, zones = lire_classement(CLASSEMENT_URL)
-    data["standings"] = lignes
-    data["standings_zones"] = zones
-    data["standings_source"] = "foot-direct.com, classement général de la Ligue 1"
-    for ligne in lignes:
-        if ligne[1] == US:
-            data["rank"] = ligne[0]
-    return f"classement de Ligue 1 lu ({len(lignes)} équipes)"
+# ---------------------------------------------------------------- lecture d'une équipe sur le site de la FFF
+def lire_equipe(page, id_equipe: str) -> dict:
+    url = f"{FFF}{CLUB}/equipe/{id_equipe}/resultat-calendrier"
+    cartes = {}
 
+    def lire():
+        for c in page.evaluate(JS_CARTES):
+            ident, match = carte_vers_match(c)
+            if ident:
+                cartes[ident] = (match, c.get("comp_lien", ""))
 
-def maj_classement_ucl(data: dict) -> str:
-    """Classement de la phase de ligue de la Ligue des Champions -> data["standings_ucl"]."""
-    lignes, zones = lire_classement(CLASSEMENT_UCL_URL)
-    data["standings_ucl"] = lignes
-    data["standings_ucl_zones"] = zones
-    data["standings_ucl_source"] = "foot-direct.com, classement de la phase de ligue de la Ligue des Champions"
-    return f"classement de Ligue des Champions lu ({len(lignes)} équipes)"
+    def bouton(nom: str):
+        b = page.get_by_role("button", name=nom)
+        return b.first if b.count() else None
+
+    def parcourir(nom: str):
+        for _ in range(MAX_MOIS):
+            b = bouton(nom)
+            if not b or b.is_disabled():
+                break
+            b.click()
+            page.wait_for_timeout(2500)
+            lire()
+
+    page.goto(url, wait_until="networkidle", timeout=90_000)
+    page.wait_for_timeout(3000)
+    texte = page.inner_text("body")
+    if "indisponible" in texte.lower() and len(texte) < 3000:
+        raise RuntimeError("le site de la FFF affiche « application momentanément indisponible ».")
+    for libelle in ("Continuer sans accepter", "Refuser", "Tout refuser"):  # bandeau cookies
+        try:
+            page.get_by_text(libelle, exact=True).first.click(timeout=1500)
+            break
+        except Exception:
+            pass
+    lire()
+    parcourir("navigation précédente")  # mois passés
+    page.goto(url, wait_until="networkidle", timeout=90_000)
+    page.wait_for_timeout(2500)
+    lire()
+    parcourir("navigation suivante")  # mois à venir
+
+    matchs = sorted((m for m, _ in cartes.values()), key=lambda m: (m[0], m[1]))
+    if len(matchs) < MIN_MATCHS:
+        raise RuntimeError(f"seulement {len(matchs)} match(s) lu(s) : lecture jugée incomplète.")
+
+    # Classement du championnat en cours (compétition du match de championnat le plus récent)
+    resultat = {"matches": matchs}
+    champ = [(m[0], lien) for m, lien in cartes.values() if m[5].startswith("Championnat") and lien]
+    if champ:
+        lien = max(champ)[1].split("?")[0].rstrip("/")
+        try:
+            reponse = page.request.get(f"{FFF}{lien}/classement", timeout=90_000)
+            resultat["standings"] = classement_depuis_html(reponse.text())
+            resultat["standings_zones"] = {}
+            resultat["standings_source"] = "site de la FFF (epreuves.fff.fr), classement du championnat de district"
+            rang = next((l[0] for l in resultat["standings"] if l[1] == US), None)
+            if rang:
+                resultat["rank"] = rang
+        except Exception as e:
+            print(f"   Classement non lu : {e}")
+    return resultat
 
 
 # ---------------------------------------------------------------- programme
 def main() -> int:
+    from playwright.sync_api import sync_playwright
+
     data = charger()
-    cles = ("matches", "rank", "standings", "standings_zones", "standings_ucl", "standings_ucl_zones", "fd_comp")
-    avant = json.dumps({k: data.get(k) for k in cles}, ensure_ascii=False)
-    # les classements sont lus à chaque fois, indépendamment des matchs
-    for nom, fonction in (("Ligue 1", maj_classement), ("Ligue des Champions", maj_classement_ucl)):
-        try:
-            print(fonction(data))
-        except Exception as e:
-            print(f"⚠️  Classement {nom} non mis à jour (on garde l'ancien) : {e}")
-    bilan = None
-    for nom, fonction in (("Foot Direct", maj_footdirect), ("TheSportsDB", maj_tsdb)):
-        try:
-            bilan = fonction(data)
-            print(f"Source utilisée : {nom}")
-            break
-        except Exception as e:
-            print(f"⚠️  {nom} indisponible : {e}")
-    if bilan is None:
-        print("⚠️  Aucune source n'a fonctionné pour les matchs.")
-    apres = json.dumps({k: data.get(k) for k in cles}, ensure_ascii=False)
-    if avant == apres:
-        print(f"Rien de nouveau ({bilan or 'aucune source pour les matchs'}).")
+    equipes = data.setdefault("teams", {})
+    avant = json.dumps(equipes, ensure_ascii=False, sort_keys=True)
+    with sync_playwright() as p:
+        nav = p.chromium.launch()
+        page = nav.new_page(locale="fr-FR", timezone_id="Europe/Paris")
+        for cle, (libelle, id_equipe) in EQUIPES.items():
+            print(f"Équipe {cle} ({libelle}) :")
+            try:
+                lu = lire_equipe(page, id_equipe)
+            except Exception as e:
+                print(f"   ⚠️  non mise à jour (on garde les anciennes données) : {e}")
+                continue
+            equipe = equipes.setdefault(cle, {})
+            equipe.update(lu)
+            equipe["label"] = libelle
+            equipe["sources"] = "Site de la FFF (epreuves.fff.fr), mise à jour automatique."
+            equipe.setdefault("players", [])
+            joues = sum(1 for m in lu["matches"] if m[4])
+            print(f"   {len(lu['matches'])} matchs ({joues} joués), "
+                  f"classement : {len(lu.get('standings', []))} équipes, rang : {lu.get('rank', '?')}")
+        nav.close()
+    if json.dumps(equipes, ensure_ascii=False, sort_keys=True) == avant:
+        print("Rien de nouveau.")
         return 0
     enregistrer(data)
-    print(f"✅ data.json mis à jour : {bilan or 'classement seulement'}.")
+    print("✅ data.json mis à jour.")
     return 0
 
 
