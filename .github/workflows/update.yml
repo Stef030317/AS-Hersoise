@@ -2,9 +2,12 @@ name: Mise à jour Versailles
 
 on:
   schedule:
-    # Heures en UTC : 19h13 UTC = 20h13 à Paris en hiver (21h13 en été).
-    # Chaque dimanche (0) et mercredi (3).
+    # Heures en UTC : ajouter 1 h pour Paris en hiver, 2 h en été.
+    # Jours : 0 = dimanche, 3 = mercredi, 6 = samedi.
+    # Dimanche et mercredi à 11h15 UTC = 12h15 à Paris en hiver (13h15 en été).
     - cron: "15 11 * * 0,3"
+    # Samedi à 18h15 UTC = 19h15 à Paris en hiver (20h15 en été) : scores du jour.
+    - cron: "15 18 * * 6"
   workflow_dispatch: {}   # ajoute le bouton « Run workflow » dans l'onglet Actions
 
 permissions:
@@ -19,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # "fff" (lecture de fff.fr) ou "apifootball" (clé dans les secrets)
+      # Plus utilisé : le script essaie FFF, API-Football, Foot Direct puis TheSportsDB
       SOURCE: ${{ vars.SOURCE || 'fff' }}
       SAISON: "2026"
       API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
