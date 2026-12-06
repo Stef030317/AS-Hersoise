@@ -32,8 +32,8 @@ US = "AS Hersoise"  # nom affiché pour le club
 
 # Équipes suivies : clé -> (nom affiché, identifiant FFF de l'équipe)
 EQUIPES = {
-    "1": ("U15 - U14 · Équipe 1", "2026_18704_U15_4"),
-    "2": ("U15 - U14 · Équipe 2", "2026_18704_U15_6"),
+    "1": ("U15", "2026_18704_U15_4"),  # U15 District A
+    "2": ("U14", "2026_18704_U15_6"),  # U14 Territoire
 }
 MIN_MATCHS = 2  # en dessous, on considère que la lecture a échoué
 MAX_MOIS = 12   # mois parcourus au plus dans chaque sens
@@ -87,8 +87,8 @@ def joli_competition(texte: str) -> str:
     suite = suite.strip()
     T = sans_accents(nom).upper()
     if "COUPE" in T:
-        mots = [m for m in nom.split() if not re.fullmatch(r"U\d+|EURO-SPORTRING|DISTRICTS?", m, re.I)]
-        coupe = " ".join(mots).title().replace("De ", "de ")
+        mots = [m for m in nom.split() if not re.fullmatch(r"U\d+|EURO-SPORTRING|DISTRICTS", m, re.I)]
+        coupe = " ".join(mots).title().replace("De ", "de ").replace("Du ", "du ")
         return f"{coupe} · {suite.lower()}" if suite else coupe
     if "AMICA" in T:
         return "Amical"
