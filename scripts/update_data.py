@@ -231,7 +231,8 @@ def api(chemin: str, **params):
 def maj_api(data: dict) -> str:
     team_id = os.environ.get("API_TEAM_ID") or data.get("api_team_id")
     if not team_id:
-        equipes = api("teams", search="Versailles", country="France")["response"]
+        equipes = [e for e in api("teams", search="Versailles")["response"]
+                   if e["team"].get("country") == "France"]
         if not equipes:
             raise RuntimeError("Équipe Versailles introuvable dans API-Football.")
         team_id = equipes[0]["team"]["id"]
