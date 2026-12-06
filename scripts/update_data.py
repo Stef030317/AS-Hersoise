@@ -2,13 +2,18 @@
 """
 Met à jour data.json (calendrier, scores, classement, joueurs) du FC Versailles 78.
 
-Trois sources, essayées dans cet ordre (on passe à la suivante si une source échoue) :
+Quatre sources, essayées dans cet ordre (on passe à la suivante si une source échoue) :
   1. FFF          : lit la page de l'équipe sur epreuves.fff.fr
                     avec un navigateur automatique (Playwright).
   2. API-Football : seulement si la clé API_FOOTBALL_KEY existe (secret GitHub).
                     Attention : la formule gratuite n'ouvre pas la saison en cours.
-  3. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
+  3. Foot Direct  : page publique du club sur foot-direct.com. Complète les scores
+                    des matchs terminés et le classement (sans refaire le calendrier).
+  4. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
                     scores manquants des matchs passés et le classement (top 5).
+
+Les articles de presse (TV78, actualités fff.fr) ne sont pas lus : ce sont des textes
+libres, impossibles à lire automatiquement de façon fiable.
 
 Garde-fous : si la source est en panne ou renvoie trop peu de matchs,
 le fichier n'est PAS modifié (la page garde les dernières données valides).
@@ -288,6 +293,71 @@ def maj_api(data: dict) -> str:
     return f"{len(matchs)} matchs et {len(joueurs)} joueurs lus sur API-Football"
 
 
+# ---------------------------------------------------------------- source Foot Direct (foot-direct.com)
+FOOTDIRECT_URL = os.environ.get("FOOTDIRECT_URL", "https://www.foot-direct.com/equipe/fc-versailles-78")
+
+def maj_footdirect(data: dict) -> str:
+    """Complète les scores des matchs terminés et le classement depuis la page publique du club."""
+    import requests
+    from datetime import date as Date
+
+    r = requests.get(FOOTDIRECT_URL, timeout=30, headers={
+        "User-Agent": "Mozilla/5.0 (mise a jour automatique FC Versailles)",
+        "Accept-Language": "fr-FR,fr;q=0.9",
+    })
+    r.raise_for_status()
+    html = r.text
+
+    # Matchs terminés : <div class="match" data-status="played" data-matchid="...">
+    termines, vus = [], set()
+    for m in re.finditer(r'data-status="played"\s+data-matchid="(\d+)"', html):
+        if m.group(1) in vus:
+            continue
+        bloc = html[m.end(): m.end() + 4000]
+        d = re.search(r"match__topDate[^>]*>\s*\w+\s+(\d{1,2})/(\d{1,2})", bloc)
+        noms = re.findall(r'match__team--(?:home|away).*?alt="([^"]+)"', bloc, re.S)
+        buts = re.findall(r"match__score[^>]*>\s*(?:<strong>)?\s*(\d+)", bloc)
+        if not d or len(noms) < 2 or len(buts) < 2:
+            continue
+        vus.add(m.group(1))
+        jour, mois = int(d.group(1)), int(d.group(2))
+        an = SAISON if mois >= 7 else SAISON + 1  # saison d'août à juin
+        termines.append((Date(an, mois, jour), joli_nom(noms[0]), joli_nom(noms[1]), buts[0], buts[1]))
+    if not termines:
+        raise RuntimeError("aucun match terminé lu sur foot-direct.com (la page a peut-être changé).")
+
+    # On retrouve chaque match dans data.json par sa date (à un jour près)
+    changes = 0
+    for date_fd, dom_fd, ext_fd, b_dom, b_ext in termines:
+        if US not in (dom_fd, ext_fd):
+            continue
+        for m in data.get("matches", []):
+            try:
+                ecart = abs((datetime.strptime(m[0], "%Y-%m-%d").date() - date_fd).days)
+            except ValueError:
+                continue
+            if ecart > 1:
+                continue
+            meme_sens = (m[2] == US) == (dom_fd == US)
+            score = f"{b_dom}-{b_ext}" if meme_sens else f"{b_ext}-{b_dom}"
+            if m[4] != score:
+                if m[4]:
+                    print(f"Score corrigé pour {m[0]} {m[2]}-{m[3]} : {m[4]} -> {score}")
+                m[4] = score
+                m[1] = ""
+                changes += 1
+            break
+        else:
+            print(f"Match du {date_fd} ({dom_fd}-{ext_fd}) absent de data.json : ignoré.")
+
+    # Classement : « Versailles occupe actuellement la 4e position »
+    texte = re.sub(r"<[^>]+>", " ", html)
+    rang = re.search(r"occupe actuellement la (\d{1,2})e position", texte)
+    if rang:
+        data["rank"] = int(rang.group(1))
+    data["sources"] = "foot-direct.com (complément automatique, FFF indisponible)."
+    return f"{len(termines)} matchs terminés lus sur foot-direct.com, {changes} score(s) ajouté(s) ou corrigé(s)"
+
 # ---------------------------------------------------------------- source TheSportsDB (complément gratuit)
 TSDB_KEY = os.environ.get("THESPORTSDB_KEY", "").strip() or "123"
 TSDB = f"https://www.thesportsdb.com/api/v1/json/{TSDB_KEY}"
@@ -346,6 +416,7 @@ def main() -> int:
     etapes = [("FFF", maj_fff)]
     if os.environ.get("API_FOOTBALL_KEY", "").strip():
         etapes.append(("API-Football", maj_api))
+    etapes.append(("Foot Direct", maj_footdirect))
     etapes.append(("TheSportsDB", maj_tsdb))
     bilan = None
     for nom, fonction in etapes:
