@@ -1,4 +1,479 @@
 {
- "updated": "2026-12-06T18:45+01:00",
- "teams": {}
+ "updated": "2026-12-06T18:50+01:00",
+ "teams": {
+  "1": {
+   "label": "U15",
+   "matches": [
+    [
+     "2026-09-12",
+     "",
+     "ENT. RAM COT/LAB",
+     "AS Hersoise",
+     "6-2",
+     "Coupe Occitanie · 1er tour"
+    ],
+    [
+     "2026-09-27",
+     "",
+     "AS Hersoise",
+     "TOURNEFEUILLE AS",
+     "3-2",
+     "Championnat · J1"
+    ],
+    [
+     "2026-10-04",
+     "",
+     "TLSE METROPOLE FC 2",
+     "AS Hersoise",
+     "3-7",
+     "Championnat · J2"
+    ],
+    [
+     "2026-10-11",
+     "",
+     "AS Hersoise",
+     "LAGARDELLE MIREMONT",
+     "2-2",
+     "Championnat · J3"
+    ],
+    [
+     "2026-11-08",
+     "",
+     "AS Hersoise",
+     "ST ORENS FC",
+     "0-5",
+     "Championnat · J4"
+    ],
+    [
+     "2026-11-14",
+     "",
+     "L UNION ST JEAN FC 2",
+     "AS Hersoise",
+     "3-1",
+     "Championnat · J5"
+    ],
+    [
+     "2026-11-29",
+     "",
+     "AS Hersoise",
+     "CASTELNAU EST. AS",
+     "0-0",
+     "Championnat · J6"
+    ],
+    [
+     "2026-12-05",
+     "",
+     "BEAUZELLE FC",
+     "AS Hersoise",
+     "1-6",
+     "Championnat · J7"
+    ]
+   ],
+   "standings": [
+    [
+     1,
+     "ST ORENS FC",
+     16,
+     6,
+     5,
+     1,
+     0,
+     23,
+     3,
+     20,
+     ""
+    ],
+    [
+     2,
+     "L UNION ST JEAN FC 2",
+     12,
+     6,
+     4,
+     0,
+     2,
+     14,
+     10,
+     4,
+     ""
+    ],
+    [
+     3,
+     "AS Hersoise",
+     11,
+     7,
+     3,
+     2,
+     2,
+     19,
+     16,
+     3,
+     ""
+    ],
+    [
+     4,
+     "TOURNEFEUILLE AS",
+     11,
+     6,
+     3,
+     2,
+     1,
+     18,
+     7,
+     11,
+     ""
+    ],
+    [
+     5,
+     "LAGARDELLE MIREMONT",
+     10,
+     7,
+     3,
+     1,
+     3,
+     17,
+     8,
+     9,
+     ""
+    ],
+    [
+     6,
+     "CASTELNAU EST. AS",
+     8,
+     6,
+     2,
+     2,
+     2,
+     11,
+     7,
+     4,
+     ""
+    ],
+    [
+     7,
+     "TLSE METROPOLE FC 2",
+     3,
+     5,
+     1,
+     0,
+     4,
+     10,
+     22,
+     -12,
+     ""
+    ],
+    [
+     8,
+     "BEAUZELLE FC",
+     0,
+     7,
+     0,
+     0,
+     7,
+     7,
+     46,
+     -39,
+     ""
+    ]
+   ],
+   "standings_zones": {},
+   "standings_source": "site de la FFF (epreuves.fff.fr), classement du championnat de district",
+   "rank": 3,
+   "sources": "Site de la FFF (epreuves.fff.fr).",
+   "players": []
+  },
+  "2": {
+   "label": "U14",
+   "matches": [
+    [
+     "2026-09-26",
+     "",
+     "BRUGUIERES SC",
+     "AS Hersoise",
+     "0-6",
+     "Championnat · J1"
+    ],
+    [
+     "2026-10-03",
+     "",
+     "AS Hersoise",
+     "FONSORBES AV",
+     "4-2",
+     "Championnat · J2"
+    ],
+    [
+     "2026-10-10",
+     "",
+     "JUVENTUS DE PAPUS",
+     "AS Hersoise",
+     "6-2",
+     "Championnat · J3"
+    ],
+    [
+     "2026-11-07",
+     "",
+     "AS Hersoise",
+     "TLSE METROPOLE FC",
+     "1-1",
+     "Championnat · J4"
+    ],
+    [
+     "2026-11-15",
+     "",
+     "BOULOC ST SAU. CEP.",
+     "AS Hersoise",
+     "3-4",
+     "Championnat · J5"
+    ],
+    [
+     "2026-11-28",
+     "",
+     "AS Hersoise",
+     "CASTELGINEST US",
+     "2-2",
+     "Championnat · J6"
+    ],
+    [
+     "2026-12-06",
+     "15:00",
+     "RANGUEIL FC",
+     "AS Hersoise",
+     "",
+     "Championnat · J7"
+    ],
+    [
+     "2026-12-13",
+     "13:00",
+     "FONTENILLES FC",
+     "AS Hersoise",
+     "",
+     "Coupe du District · 8ème de finale"
+    ],
+    [
+     "2027-01-16",
+     "16:00",
+     "SAVE ET GARONNE FC",
+     "AS Hersoise",
+     "",
+     "Championnat · J8"
+    ],
+    [
+     "2027-01-23",
+     "16:00",
+     "AS Hersoise",
+     "BAGATELLE FC",
+     "",
+     "Championnat · J9"
+    ],
+    [
+     "2027-01-31",
+     "10:30",
+     "FONSORBES AV",
+     "AS Hersoise",
+     "",
+     "Championnat · J10"
+    ],
+    [
+     "2027-02-27",
+     "16:00",
+     "AS Hersoise",
+     "JUVENTUS DE PAPUS",
+     "",
+     "Championnat · J11"
+    ],
+    [
+     "2027-03-06",
+     "14:00",
+     "TLSE METROPOLE FC",
+     "AS Hersoise",
+     "",
+     "Championnat · J12"
+    ],
+    [
+     "2027-03-20",
+     "16:00",
+     "AS Hersoise",
+     "BOULOC ST SAU. CEP.",
+     "",
+     "Championnat · J13"
+    ],
+    [
+     "2027-04-03",
+     "16:00",
+     "CASTELGINEST US",
+     "AS Hersoise",
+     "",
+     "Championnat · J14"
+    ],
+    [
+     "2027-04-24",
+     "16:00",
+     "AS Hersoise",
+     "RANGUEIL FC",
+     "",
+     "Championnat · J15"
+    ],
+    [
+     "2027-05-01",
+     "16:00",
+     "AS Hersoise",
+     "SAVE ET GARONNE FC",
+     "",
+     "Championnat · J16"
+    ],
+    [
+     "2027-05-22",
+     "14:30",
+     "BAGATELLE FC",
+     "AS Hersoise",
+     "",
+     "Championnat · J17"
+    ],
+    [
+     "2027-05-29",
+     "16:00",
+     "AS Hersoise",
+     "BRUGUIERES SC",
+     "",
+     "Championnat · J18"
+    ]
+   ],
+   "standings": [
+    [
+     1,
+     "BAGATELLE FC",
+     18,
+     7,
+     6,
+     0,
+     1,
+     49,
+     9,
+     40,
+     ""
+    ],
+    [
+     2,
+     "CASTELGINEST US",
+     17,
+     7,
+     5,
+     2,
+     0,
+     19,
+     5,
+     14,
+     ""
+    ],
+    [
+     3,
+     "JUVENTUS DE PAPUS",
+     11,
+     6,
+     4,
+     0,
+     2,
+     25,
+     14,
+     11,
+     ""
+    ],
+    [
+     4,
+     "AS Hersoise",
+     11,
+     6,
+     3,
+     2,
+     1,
+     19,
+     14,
+     5,
+     ""
+    ],
+    [
+     5,
+     "SAVE ET GARONNE FC",
+     10,
+     7,
+     3,
+     1,
+     3,
+     14,
+     22,
+     -8,
+     ""
+    ],
+    [
+     6,
+     "TLSE METROPOLE FC",
+     8,
+     7,
+     2,
+     2,
+     3,
+     15,
+     17,
+     -2,
+     ""
+    ],
+    [
+     7,
+     "BOULOC ST SAU. CEP.",
+     7,
+     7,
+     2,
+     1,
+     4,
+     12,
+     24,
+     -12,
+     ""
+    ],
+    [
+     8,
+     "RANGUEIL FC",
+     6,
+     6,
+     1,
+     3,
+     2,
+     8,
+     17,
+     -9,
+     ""
+    ],
+    [
+     9,
+     "BRUGUIERES SC",
+     3,
+     6,
+     1,
+     0,
+     5,
+     7,
+     24,
+     -17,
+     ""
+    ],
+    [
+     10,
+     "FONSORBES AV",
+     1,
+     7,
+     0,
+     1,
+     6,
+     11,
+     33,
+     -22,
+     ""
+    ]
+   ],
+   "standings_zones": {},
+   "standings_source": "site de la FFF (epreuves.fff.fr), classement du championnat de district",
+   "rank": 4,
+   "sources": "Site de la FFF (epreuves.fff.fr).",
+   "players": []
+  }
+ }
 }
