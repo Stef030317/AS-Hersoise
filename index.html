@@ -256,7 +256,10 @@ if(nx){
 }
 
 // liste
-let F='next',H=false;
+let F=M.some(m=>!m.s)?'next':'done',H=false;
+// pas de match à venir (calendrier pas encore publié) : on ouvre sur les résultats
+if(F==='done')document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='done'));
+if(!nx)document.getElementById('next').innerHTML='<div class="tk-main" style="padding:24px 28px"><div class="tk-l">Prochain match</div><div style="font:800 28px/1.15 Barlow Condensed,Impact,sans-serif;margin-top:6px">Calendrier de la suite de la saison pas encore publié</div><div style="margin-top:6px;color:var(--mute)">Les prochains matchs apparaîtront ici dès que le district les aura mis en ligne sur le site de la FFF.</div></div>';
 const render=()=>{
   let L=M.filter(m=>F==='all'||(F==='next'?!m.s:!!m.s)).filter(m=>!H||m.home);
   if(F==='done')L=L.slice().reverse();
