@@ -41,6 +41,7 @@ SAISON = int(os.environ.get("SAISON", "2026"))  # 2026 = saison 2026-2027
 
 US = "PSG"  # nom utilisé dans data.json et sur la page pour le club
 MIN_MATCHS = 10  # en dessous, on considère que la lecture a échoué
+MAX_PAGES_MATCH = 15  # pages de match lues au plus par exécution (le site limite les requêtes)
 
 FOOTDIRECT_URL = os.environ.get("FOOTDIRECT_URL", "https://www.foot-direct.com/equipe/psg")
 FOOTDIRECT_BASE = "https://www.foot-direct.com"
@@ -66,6 +67,12 @@ def joli_nom(brut: str) -> str:
     if "PARIS SAINT" in cle or cle in {"PSG", "PARIS SG", "PARIS S-G"}:
         return US
     return nom
+
+
+def cle_nom(nom: str) -> str:
+    """Nom simplifié pour comparer deux écritures d'un même club (« OGC Nice » ~ « Nice »)."""
+    mots = re.sub(r"[^A-Z0-9 ]", " ", sans_accents(nom).upper()).split()
+    return " ".join(w for w in mots if w not in {"FC", "SC", "AS", "AJ", "OGC", "RC", "OL", "OM", "SCO", "SM", "AC", "SK", "CF"})
 
 
 def joli_competition(comp: str, phase: str = "") -> str:
@@ -102,10 +109,18 @@ def enregistrer(data: dict) -> None:
         f.write("\n")
 
 
-def telecharger(url: str) -> str:
+def telecharger(url: str, essais: int = 4) -> str:
+    """Télécharge une page ; si le site répond 429 (« ralentissez »), on patiente puis on réessaie."""
     import requests
 
-    r = requests.get(url, timeout=30, headers=ENTETES)
+    for n in range(essais):
+        r = requests.get(url, timeout=30, headers=ENTETES)
+        if r.status_code != 429:
+            r.raise_for_status()
+            return r.text
+        attente = 20 * (n + 1)
+        print(f"foot-direct.com demande de ralentir : pause de {attente} s…")
+        time.sleep(attente)
     r.raise_for_status()
     return r.text
 
@@ -156,15 +171,29 @@ def maj_footdirect(data: dict) -> str:
 
     cache = data.setdefault("fd_comp", {})  # id du match -> compétition (évite de relire les pages)
     lus = 0
-    for ident, info in matchs.items():
-        if ident in cache or not info["lien"]:
-            continue
+    # on lit d'abord les matchs les plus proches dans le temps
+    aujourdhui = datetime.now(TZ).date()
+    a_lire = sorted((k for k, v in matchs.items() if k not in cache and v["lien"]),
+                    key=lambda k: abs((Date.fromisoformat(matchs[k]["date"]) - aujourdhui).days))
+    for ident in a_lire[:MAX_PAGES_MATCH]:
+        info = matchs[ident]
         try:
+            time.sleep(3)  # politesse envers le site
             cache[ident] = competition_du_match(info["lien"])
             lus += 1
-            time.sleep(0.4)  # politesse envers le site
         except Exception as e:
             print(f"Compétition non lue pour {info['dom']}-{info['ext']} ({info['date']}) : {e}")
+            break  # le site sature : on reprendra à la prochaine exécution
+    restants = len(a_lire) - lus
+    if restants > 0:
+        print(f"{restants} compétition(s) restent à lire : elles le seront aux prochaines exécutions.")
+
+    # Secours : un adversaire présent au classement de Ligue 1 = match de Ligue 1 (provisoire)
+    equipes_l1 = {cle_nom(l[1]) for l in data.get("standings", []) if l[1] != US}
+
+    def devine(adv: str) -> str:
+        a = cle_nom(adv)
+        return "Ligue 1" if a and any(e and (e in a or a in e) for e in equipes_l1) else ""
 
     nouveaux = []
     for ident, info in matchs.items():
@@ -173,7 +202,9 @@ def maj_footdirect(data: dict) -> str:
             ancien = next((m for m in data.get("matches", [])
                            if m[2] == info["dom"] and m[3] == info["ext"]
                            and abs((Date.fromisoformat(m[0]) - Date.fromisoformat(info["date"])).days) <= 21), None)
-            comp = ancien[5] if ancien else "Autre"
+            comp = ancien[5] if ancien and ancien[5] != "Autre" else ""
+        if not comp:
+            comp = devine(info["ext"] if info["dom"] == US else info["dom"]) or "Autre"
         heure = "" if info["score"] else info["heure"]
         nouveaux.append([info["date"], heure, info["dom"], info["ext"], info["score"], comp])
     nouveaux.sort(key=lambda m: (m[0], m[1]))
@@ -266,6 +297,10 @@ def main() -> int:
     data = charger()
     cles = ("matches", "rank", "standings", "standings_zones", "fd_comp")
     avant = json.dumps({k: data.get(k) for k in cles}, ensure_ascii=False)
+    try:  # le classement complet est lu à chaque fois, indépendamment des matchs
+        print(maj_classement(data))
+    except Exception as e:
+        print(f"⚠️  Classement complet non mis à jour (on garde l'ancien) : {e}")
     bilan = None
     for nom, fonction in (("Foot Direct", maj_footdirect), ("TheSportsDB", maj_tsdb)):
         try:
@@ -276,10 +311,6 @@ def main() -> int:
             print(f"⚠️  {nom} indisponible : {e}")
     if bilan is None:
         print("⚠️  Aucune source n'a fonctionné pour les matchs.")
-    try:  # le classement complet est lu à chaque fois, indépendamment des matchs
-        print(maj_classement(data))
-    except Exception as e:
-        print(f"⚠️  Classement complet non mis à jour (on garde l'ancien) : {e}")
     apres = json.dumps({k: data.get(k) for k in cles}, ensure_ascii=False)
     if avant == apres:
         print(f"Rien de nouveau ({bilan or 'aucune source pour les matchs'}).")
