@@ -4,7 +4,7 @@ on:
   schedule:
     # Heures en UTC : 19h13 UTC = 20h13 à Paris en hiver (21h13 en été).
     # Chaque dimanche (0) et mercredi (3).
-    - cron: "13 19 * * 0,3"
+    - cron: "15 11 * * 0,3"
   workflow_dispatch: {}   # ajoute le bouton « Run workflow » dans l'onglet Actions
 
 permissions:
