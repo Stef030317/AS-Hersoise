@@ -2,10 +2,13 @@
 """
 Met à jour data.json (calendrier, scores, classement, joueurs) du FC Versailles 78.
 
-Deux sources possibles, choisies avec la variable d'environnement SOURCE :
-  - SOURCE=fff         (par défaut) : lit la page de l'équipe sur epreuves.fff.fr
-                        avec un navigateur automatique (Playwright).
-  - SOURCE=apifootball : utilise l'API API-Football (clé dans API_FOOTBALL_KEY).
+Trois sources, essayées dans cet ordre (on passe à la suivante si une source échoue) :
+  1. FFF          : lit la page de l'équipe sur epreuves.fff.fr
+                    avec un navigateur automatique (Playwright).
+  2. API-Football : seulement si la clé API_FOOTBALL_KEY existe (secret GitHub).
+                    Attention : la formule gratuite n'ouvre pas la saison en cours.
+  3. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
+                    scores manquants des matchs passés et le classement (top 5).
 
 Garde-fous : si la source est en panne ou renvoie trop peu de matchs,
 le fichier n'est PAS modifié (la page garde les dernières données valides).
@@ -285,14 +288,75 @@ def maj_api(data: dict) -> str:
     return f"{len(matchs)} matchs et {len(joueurs)} joueurs lus sur API-Football"
 
 
+# ---------------------------------------------------------------- source TheSportsDB (complément gratuit)
+TSDB_KEY = os.environ.get("THESPORTSDB_KEY", "").strip() or "123"
+TSDB = f"https://www.thesportsdb.com/api/v1/json/{TSDB_KEY}"
+TSDB_LIGUE3 = "4637"  # identifiant de la Ligue 3 chez TheSportsDB
+
+# Noms affichés -> noms TheSportsDB, quand ils diffèrent. Ajoutez des lignes si besoin.
+NOMS_TSDB = {
+    "La Roche-sur-Yon": "VFC La Roche-sur-Yon", "Le Puy": "Le Puy-en-Velay",
+    "Quevilly-Rouen": "Quevilly-Rouen Métropole", "Villefranche": "Villefranche Beaujolais",
+    "Thionville": "Thionville Lusitanos", "Aubagne": "Aubagne Air Bel", "FC Nantes": "Nantes",
+}
+
+def tsdb(chemin: str, **params):
+    import time
+    import requests
+
+    time.sleep(2.1)  # formule gratuite : 30 requêtes par minute au maximum
+    r = requests.get(f"{TSDB}/{chemin}", params=params, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+def maj_tsdb(data: dict) -> str:
+    """Complète les scores manquants des matchs déjà joués, sans toucher au calendrier."""
+    saison = f"{SAISON}-{SAISON + 1}"
+    aujourdhui = datetime.now(TZ).strftime("%Y-%m-%d")
+    trouves = 0
+    for m in data.get("matches", []):
+        date, dom, ext, score = m[0], m[2], m[3], m[4]
+        if score or date >= aujourdhui:
+            continue
+        for d_nom, e_nom in {(NOMS_TSDB.get(dom, dom), NOMS_TSDB.get(ext, ext)), (dom, ext)}:
+            evts = tsdb("searchevents.php", e=f"{d_nom} vs {e_nom}".replace(" ", "_"), s=saison).get("event") or []
+            ev = next((e for e in evts
+                       if e.get("dateEvent") == date
+                       and e.get("strStatus") in {"FT", "AET", "PEN", "Match Finished"}
+                       and e.get("intHomeScore") not in (None, "")
+                       and e.get("intAwayScore") not in (None, "")), None)
+            if ev:
+                m[4] = f"{ev['intHomeScore']}-{ev['intAwayScore']}"
+                m[1] = ""
+                trouves += 1
+                break
+    try:  # classement : la formule gratuite ne donne que les 5 premiers
+        for ligne in tsdb("lookuptable.php", l=TSDB_LIGUE3, s=saison).get("table") or []:
+            if joli_nom(ligne.get("strTeam", "")) == US:
+                data["rank"] = int(ligne["intRank"])
+    except Exception as e:
+        print(f"Classement TheSportsDB non lu : {e}")
+    data["sources"] = "TheSportsDB (complément automatique, FFF indisponible)."
+    return f"{trouves} score(s) complété(s) via TheSportsDB"
+
 # ---------------------------------------------------------------- programme
 def main() -> int:
     data = charger()
     avant = json.dumps({k: data.get(k) for k in ("matches", "rank", "players")}, ensure_ascii=False)
-    try:
-        bilan = maj_api(data) if SOURCE == "apifootball" else maj_fff(data)
-    except Exception as e:
-        print(f"⚠️  Mise à jour annulée, data.json n'est pas modifié : {e}")
+    etapes = [("FFF", maj_fff)]
+    if os.environ.get("API_FOOTBALL_KEY", "").strip():
+        etapes.append(("API-Football", maj_api))
+    etapes.append(("TheSportsDB", maj_tsdb))
+    bilan = None
+    for nom, fonction in etapes:
+        try:
+            bilan = fonction(data)
+            print(f"Source utilisée : {nom}")
+            break
+        except Exception as e:
+            print(f"⚠️  {nom} indisponible : {e}")
+    if bilan is None:
+        print("⚠️  Aucune source n'a fonctionné, data.json n'est pas modifié.")
         return 0  # pas d'échec rouge : on réessaiera à la prochaine exécution
     apres = json.dumps({k: data.get(k) for k in ("matches", "rank", "players")}, ensure_ascii=False)
     if avant == apres:
