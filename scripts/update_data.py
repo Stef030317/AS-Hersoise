@@ -11,7 +11,8 @@ Sources, essayées dans cet ordre (on passe à la suivante si une source échoue
   2. TheSportsDB  : API gratuite (clé publique "123"). Complète uniquement les
                     scores manquants des matchs passés de Ligue 1.
 
-Le classement complet de la Ligue 1 est lu à chaque exécution sur foot-direct.com.
+Les classements de la Ligue 1 et de la Ligue des Champions (phase de ligue)
+sont lus à chaque exécution sur foot-direct.com.
 
 Remarque : le site de la FFF (epreuves.fff.fr) ne couvre ni la Ligue 1 (gérée par
 la LFP) ni la Ligue des Champions (UEFA) ; il n'est donc pas utilisé ici.
@@ -257,10 +258,14 @@ def maj_tsdb(data: dict) -> str:
     return f"{trouves} score(s) complété(s) via TheSportsDB"
 
 
-# ---------------------------------------------------------------- classement complet de la Ligue 1
-def maj_classement(data: dict) -> str:
-    """Lit le classement complet sur foot-direct.com et le range dans data["standings"]."""
-    page = telecharger(CLASSEMENT_URL)
+# ---------------------------------------------------------------- classements (Ligue 1 et Ligue des Champions)
+CLASSEMENT_UCL_URL = os.environ.get(
+    "CLASSEMENT_UCL_URL", "https://www.foot-direct.com/europe/ligue-des-champions-uefa/classement")
+
+
+def lire_classement(url: str) -> tuple:
+    """Lit le premier tableau de classement d'une page foot-direct.com et sa légende des zones."""
+    page = telecharger(url)
     debut = page.find("<tbody", page.find("<table"))
     fin = page.find("</tbody>", debut)
     if debut < 0 or fin < 0:
@@ -283,24 +288,41 @@ def maj_classement(data: dict) -> str:
     # Légende des zones : <li class="ranking--qualifying">UEFA Champions League</li>
     legende = page[fin: fin + 4000]
     zones = {c: nettoie(t) for c, t in re.findall(r'<li class="(ranking--[^"]+)"[^>]*>(.*?)</li>', legende, re.S)}
+    return lignes, zones
+
+
+def maj_classement(data: dict) -> str:
+    """Classement complet de la Ligue 1 -> data["standings"]."""
+    lignes, zones = lire_classement(CLASSEMENT_URL)
     data["standings"] = lignes
     data["standings_zones"] = zones
     data["standings_source"] = "foot-direct.com, classement général de la Ligue 1"
     for ligne in lignes:
         if ligne[1] == US:
             data["rank"] = ligne[0]
-    return f"classement complet lu ({len(lignes)} équipes)"
+    return f"classement de Ligue 1 lu ({len(lignes)} équipes)"
+
+
+def maj_classement_ucl(data: dict) -> str:
+    """Classement de la phase de ligue de la Ligue des Champions -> data["standings_ucl"]."""
+    lignes, zones = lire_classement(CLASSEMENT_UCL_URL)
+    data["standings_ucl"] = lignes
+    data["standings_ucl_zones"] = zones
+    data["standings_ucl_source"] = "foot-direct.com, classement de la phase de ligue de la Ligue des Champions"
+    return f"classement de Ligue des Champions lu ({len(lignes)} équipes)"
 
 
 # ---------------------------------------------------------------- programme
 def main() -> int:
     data = charger()
-    cles = ("matches", "rank", "standings", "standings_zones", "fd_comp")
+    cles = ("matches", "rank", "standings", "standings_zones", "standings_ucl", "standings_ucl_zones", "fd_comp")
     avant = json.dumps({k: data.get(k) for k in cles}, ensure_ascii=False)
-    try:  # le classement complet est lu à chaque fois, indépendamment des matchs
-        print(maj_classement(data))
-    except Exception as e:
-        print(f"⚠️  Classement complet non mis à jour (on garde l'ancien) : {e}")
+    # les classements sont lus à chaque fois, indépendamment des matchs
+    for nom, fonction in (("Ligue 1", maj_classement), ("Ligue des Champions", maj_classement_ucl)):
+        try:
+            print(fonction(data))
+        except Exception as e:
+            print(f"⚠️  Classement {nom} non mis à jour (on garde l'ancien) : {e}")
     bilan = None
     for nom, fonction in (("Foot Direct", maj_footdirect), ("TheSportsDB", maj_tsdb)):
         try:
