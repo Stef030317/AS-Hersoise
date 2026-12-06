@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FC Versailles 78 – Calendrier</title>
+<title>Paris Saint-Germain – Calendrier</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    COLOUR and TYPE: bleu roi Versailles, blanc, or des grilles du château ; Barlow Condensed + Barlow
    LAYOUT: bandeau bleu pleine largeur, billet, filtres, liste à dates suspendues, résultats */
 :root{color-scheme:light dark;
---blue:#0a3d9e;--deep:#062a6e;--gold:#d4a53a;
+--blue:#004170;--deep:#00284a;--gold:#d4a53a;
 --bg:light-dark(#ffffff,#071433);--card:light-dark(#f2f5fb,#0d1f4a);
 --ink:light-dark(#0b1630,#eef2fb);--mute:light-dark(#56607a,#a9b4cf);--line:light-dark(#dfe5f1,#1d3266);
 --win:#1f9d55;--draw:#8a93a8;--loss:#d33a3a}
@@ -134,13 +134,13 @@ footer a{color:#fff}
 .st .tm{text-align:left;font-weight:600}
 .st .rk{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:18px;border-left:5px solid transparent;width:3.2em}
 .st .pt{font-weight:800}
-.st tr.z-promo .rk{border-left-color:var(--win)}
-.st tr.z-playoff .rk{border-left-color:var(--gold)}
-.st tr.z-releg .rk{border-left-color:var(--loss)}
+.z-ranking--qualifying{--z:var(--win)}.z-ranking--qualifying--2{--z:#7cc79a}.z-ranking--qualifying--3{--z:var(--gold)}.z-ranking--qualifying--4{--z:#e9cf86}.z-ranking--relegation_playoff{--z:#f08c3a}.z-ranking--relegation{--z:var(--loss)}
+.st tr[class*="z-"] .rk{border-left-color:var(--z,transparent)}
+.tag.ucl{background:#0d1b4c;color:#fff}
 .st tr.me td{background:var(--card);font-weight:800}
 .st tr.me .tm{color:light-dark(var(--blue),var(--gold))}
 .zb{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.zb.z-promo{background:var(--win)}.zb.z-playoff{background:var(--gold)}.zb.z-releg{background:var(--loss)}
+.zb{background:var(--z,var(--line))}
 .clk{cursor:pointer}.clk:hover{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:600px){.st .xs{display:none}.st th,.st td{padding:9px 5px}}
 </style>
@@ -150,10 +150,10 @@ footer a{color:#fff}
   <svg class="stripes" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><defs><pattern id="p" width="12" height="100" patternUnits="userSpaceOnUse"><rect width="6" height="100" fill="#fff"/></pattern></defs><rect width="100" height="100" fill="url(#p)"/></svg>
   <div class="wrap" style="position:relative">
     <div class="club">
-      <svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 58 12v20c0 15-11 25-26 29C17 57 6 47 6 32V12Z" fill="#fff"/><path d="M32 8 53 15v17c0 12-9 20-21 24-12-4-21-12-21-24V15Z" fill="#0a3d9e"/><path d="M32 8v48c12-4 21-12 21-24V15Z" fill="#062a6e"/><text x="32" y="40" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="#d4a53a">78</text></svg>
+      <svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 58 12v20c0 15-11 25-26 29C17 57 6 47 6 32V12Z" fill="#fff"/><path d="M32 8 53 15v17c0 12-9 20-21 24-12-4-21-12-21-24V15Z" fill="#004170"/><path d="M32 8v48c12-4 21-12 21-24V15Z" fill="#00284a"/><text x="32" y="40" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="17" fill="#d4a53a">PSG</text></svg>
       <div>
-        <h1>FC Versailles 78</h1>
-        <p>Équipe première · Ligue 3 · Saison 2026-2027 · Stade de Montbauron</p>
+        <h1>Paris Saint-Germain</h1>
+        <p>Équipe première · Ligue 1 · Ligue des Champions · Coupe de France · Saison 2026-2027 · Parc des Princes</p>
       </div>
     </div>
     <div class="stats" id="stats"></div>
@@ -171,7 +171,7 @@ footer a{color:#fff}
     <button class="chip" data-f="all" aria-pressed="false">Tous</button>
     <button class="chip" data-h="1" aria-pressed="false">Domicile seulement</button>
     <button class="chip" data-f="table" aria-pressed="false">Classement</button>
-    <button class="chip" data-f="players" aria-pressed="false">Joueurs</button>
+    
     <button class="chip" data-f="trend" aria-pressed="false">Tendances</button>
   </div>
   <div id="list"></div>
@@ -180,7 +180,7 @@ footer a{color:#fff}
   <div id="trend" hidden>
     <div class="tf">
       <button class="chip sm" data-t="all" aria-pressed="true">Toutes compétitions</button>
-      <button class="chip sm" data-t="l3" aria-pressed="false">Ligue 3</button>
+      <button class="chip sm" data-t="l3" aria-pressed="false">Ligue 1</button>
       <button class="chip sm" data-t="off" aria-pressed="false">Sans les amicaux</button>
     </div>
     <p class="lead" id="tlead"></p>
@@ -191,18 +191,18 @@ footer a{color:#fff}
     <div class="legend"><span><i class="dot V"></i>Victoire (3 pts)</span><span><i class="dot N"></i>Nul (1 pt)</span><span><i class="dot D"></i>Défaite (0 pt)</span><span><i class="ln"></i>Moyenne sur 5 matchs</span></div>
     <div class="splits" id="splits"></div>
   </div>
-  <p class="note" id="mnote"><sup style="color:var(--gold)">*</sup> Horaire indicatif, susceptible d'être modifié par la FFF (diffusion TV notamment). Vérifiez la veille sur fff.fr. Les horaires des matchs déjà joués ne sont pas affichés.</p>
+  <p class="note" id="mnote"><sup style="color:var(--gold)">*</sup> Horaire indicatif, susceptible d'être modifié (diffusion TV notamment). Vérifiez la veille sur le site officiel du club. Les horaires des matchs déjà joués ne sont pas affichés.</p>
 </div></main>
 
 <footer class="band"><div class="wrap">
   Sources : <span id="src"></span>
-  · <a href="https://epreuves.fff.fr/competition/club/500650-versailles-78-fc">Page du club sur fff.fr</a>
+  · <a href="https://www.psg.fr/">Site officiel du PSG</a>
   · Page non officielle, réalisée par un supporter.
 </div></footer>
 
 <script>
 {
-const US='Versailles';
+const US='PSG';
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{
   document.getElementById('list').innerHTML='<p class="empty">Les données n’ont pas pu être chargées. Rechargez la page.</p>'});
 function start(DATA){
@@ -218,14 +218,14 @@ const M=DATA.matches.map(([d,h,a,b,s,c])=>{
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fD=(d,o)=>d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',...o});
 const hh=h=>h.replace(':','h');
-const team=t=>t===US?`<span class="us">FC Versailles</span>`:esc(t);
+const team=t=>t===US?`<span class="us">PSG</span>`:esc(t);
 
 // stats Ligue 3
-const L3=M.filter(m=>m.s&&m.c==='Ligue 3');
+const L3=M.filter(m=>m.s&&m.c.startsWith('Ligue 1'));
 const w=L3.filter(m=>m.res==='V').length,n=L3.filter(m=>m.res==='N').length,l=L3.filter(m=>m.res==='D').length;
 let bp=0,bc=0;L3.forEach(m=>{const[x,y]=m.s.split('-').map(Number);bp+=m.home?x:y;bc+=m.home?y:x});
 document.getElementById('stats').innerHTML=
- [[(DATA.rank?DATA.rank+'e':'–'),'classement Ligue 3','gold'],[w*3+n,'points'],[`${w}-${n}-${l}`,'V-N-D'],[`${bp}-${bc}`,'buts pour / contre']]
+ [[(DATA.rank?DATA.rank+'e':'–'),'classement Ligue 1','gold'],[w*3+n,'points'],[`${w}-${n}-${l}`,'V-N-D'],[`${bp}-${bc}`,'buts pour / contre']]
  .map(([b,s,c])=>`<div class="stat ${c||''}"><b>${b}</b><span>${s}</span></div>`).join('')+
  `<div class="stat"><span>5 derniers</span><div class="form">${M.filter(m=>m.s).slice(-5).map(m=>`<i class="res ${m.res}" title="${esc(m.opp)} ${m.s}">${m.res}</i>`).join('')}</div></div>`;
 
@@ -237,8 +237,8 @@ if(nx){
   document.getElementById('next').innerHTML=`
   <div class="tk-main">
     <div class="tk-lab">Prochain match · ${esc(nx.c)}</div>
-    <div class="teams"><div class="team ${nx.a===US?'us':''}">${nx.a===US?'FC Versailles':esc(nx.a)}</div><div class="vs">VS</div><div class="team r ${nx.b===US?'us':''}">${nx.b===US?'FC Versailles':esc(nx.b)}</div></div>
-    <div class="tk-info"><span>${fD(nx.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span>${hh(nx.h)}*</span><span>${nx.home?'À domicile · Montbauron':'À l’extérieur'}</span></div>
+    <div class="teams"><div class="team ${nx.a===US?'us':''}">${nx.a===US?'PSG':esc(nx.a)}</div><div class="vs">VS</div><div class="team r ${nx.b===US?'us':''}">${nx.b===US?'PSG':esc(nx.b)}</div></div>
+    <div class="tk-info"><span>${fD(nx.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span><span>${hh(nx.h)}*</span><span>${nx.home?'À domicile · Parc des Princes':'À l’extérieur'}</span></div>
   </div>
   <div class="tk-stub"><div class="cd">${days===0?'Auj.':'J-'+days}</div><small>${days===0?'C’est jour de match':days===1?'C’est demain':'avant le coup d’envoi'}</small></div>`;
 }
@@ -252,11 +252,11 @@ const render=()=>{
   for(const m of L){
     const mo=fD(m.date,{month:'long',year:'numeric'});
     if(mo!==cur){cur=mo;out+=`<div class="month">${mo.charAt(0).toUpperCase()+mo.slice(1)}</div>`}
-    const cup=m.c.startsWith('Coupe');
+    const cup=m.c.startsWith('Coupe')||m.c.startsWith('Troph'),ucl=m.c.startsWith('Ligue des Champions');
     out+=`<div class="row">
       <div class="d"><b>${fD(m.date,{day:'2-digit'})}</b><span>${fD(m.date,{weekday:'short',month:'short'})}</span></div>
       <div class="m"><div class="t">${team(m.a)} – ${team(m.b)}</div>
-        <div class="c"><span class="tag ${cup?'cup':''}">${esc(m.c)}</span>${m.home?'Domicile':'Extérieur'}</div></div>
+        <div class="c"><span class="tag ${cup?'cup':ucl?'ucl':''}">${esc(m.c)}</span>${m.home?'Domicile':'Extérieur'}</div></div>
       <div class="r">${m.s?`<span class="score">${esc(m.s)} <i class="res ${m.res}">${m.res}</i></span>`:`<span class="time">${hh(m.h)}<sup>*</sup></span>`}</div>
     </div>`;
   }
@@ -265,11 +265,11 @@ const render=()=>{
 // joueurs : [nom, poste, numéro, matchs, buts, passes]
 const P=(DATA.players||[]).map(([n,p,num,mj,b,a])=>({n,p,num,mj,b,a,c:b+a}));
 const maxC=Math.max(1,...P.map(x=>x.c));
-const jersey=(num,top)=>`<svg class="jer" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6h24l14 9-6 12-6-3v34H18V24l-6 3-6-12z" fill="${top?'#fff':'#0a3d9e'}"/><path d="M26 6c1 4 3 6 6 6s5-2 6-6" fill="none" stroke="#d4a53a" stroke-width="2.5"/><text x="32" y="44" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="${top?'#0a3d9e':'#fff'}">${Number(num)||''}</text></svg>`;
+const jersey=(num,top)=>`<svg class="jer" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6h24l14 9-6 12-6-3v34H18V24l-6 3-6-12z" fill="${top?'#fff':'#004170'}"/><path d="M26 6c1 4 3 6 6 6s5-2 6-6" fill="none" stroke="#d4a53a" stroke-width="2.5"/><text x="32" y="44" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="${top?'#004170':'#fff'}">${Number(num)||''}</text></svg>`;
 // classement : [rang, équipe, Pts, J, G, N, D, BP, BC, Diff, zone]
 const S=(DATA.standings||[]);
-document.getElementById('table').innerHTML=S.length?`<div class="stw"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>D</th><th class="xs">BP</th><th class="xs">BC</th><th>Diff</th></tr></thead><tbody>${S.map(([r,tm,p,j,g,n,d,bp,bc,df,z])=>`<tr class="${z?'z-'+z:''}${/versailles/i.test(tm)?' me':''}"><td class="rk">${Number(r)}</td><td class="tm">${esc(tm)}</td><td class="pt">${Number(p)}</td><td>${Number(j)}</td><td>${Number(g)}</td><td>${Number(n)}</td><td>${Number(d)}</td><td class="xs">${Number(bp)}</td><td class="xs">${Number(bc)}</td><td>${df>0?'+'+df:Number(df)}</td></tr>`).join('')}</tbody></table></div>
-<div class="legend"><span><i class="zb z-promo"></i>Promotion en Ligue 2</span><span><i class="zb z-playoff"></i>Play-off de promotion</span><span><i class="zb z-releg"></i>Relégation</span></div>
+document.getElementById('table').innerHTML=S.length?`<div class="stw"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>D</th><th class="xs">BP</th><th class="xs">BC</th><th>Diff</th></tr></thead><tbody>${S.map(([r,tm,p,j,g,n,d,bp,bc,df,z])=>`<tr class="${z?'z-'+z:''}${tm===US?' me':''}"><td class="rk">${Number(r)}</td><td class="tm">${esc(tm)}</td><td class="pt">${Number(p)}</td><td>${Number(j)}</td><td>${Number(g)}</td><td>${Number(n)}</td><td>${Number(d)}</td><td class="xs">${Number(bp)}</td><td class="xs">${Number(bc)}</td><td>${df>0?'+'+df:Number(df)}</td></tr>`).join('')}</tbody></table></div>
+<div class="legend">${Object.entries(DATA.standings_zones||{}).map(([k,lab])=>`<span><i class="zb z-${esc(k)}"></i>${esc(lab)}</span>`).join('')}</div>
 <p class="note">Source du classement : ${esc(DATA.standings_source||'')}. Mis à jour en même temps que les matchs.</p>`:'<p class="empty">Classement indisponible pour le moment.</p>';
 document.getElementById('players').innerHTML=P.length?`<div class="pl">${P.map((x,i)=>`
   <article class="pc ${i===0?'top':''}">
@@ -290,7 +290,7 @@ const barHTML=(v,n,d)=>{const t=v+n+d||1;return [['V',v],['N',n],['D',d]].filter
 const count=L=>({v:L.filter(m=>m.res==='V').length,n:L.filter(m=>m.res==='N').length,d:L.filter(m=>m.res==='D').length});
 let TL=[];
 const drawTrend=()=>{
-  TL=M.filter(m=>m.s&&(T==='all'||(T==='l3'?m.c==='Ligue 3':m.c!=='Amical')));
+  TL=M.filter(m=>m.s&&(T==='all'||(T==='l3'?m.c.startsWith('Ligue 1'):m.c!=='Amical')));
   const {v,n,d}=count(TL),t=TL.length;
   let gf=0,ga=0;TL.forEach(m=>{const[x,y]=m.s.split('-').map(Number);gf+=m.home?x:y;ga+=m.home?y:x});
   $('vnd').innerHTML=[[v,`victoire${v>1?'s':''} · ${pct(v,t)} %`],[n,`nul${n>1?'s':''} · ${pct(n,t)} %`],[d,`défaite${d>1?'s':''} · ${pct(d,t)} %`],[`${gf}-${ga}`,`buts pour / contre sur ${t} matchs`]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -319,7 +319,7 @@ const plot=()=>{
   const avg=L.map((m,i)=>{const s=L.slice(Math.max(0,i-4),i+1);return s.reduce((a,b)=>a+pts(b),0)/s.length});
   const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--mute'),line=css.getPropertyValue('--line');
   const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
-  const blue=dark?'#8fb1ff':'#0a3d9e',col={V:'#1f9d55',N:'#8a93a8',D:'#d33a3a'},bg=css.getPropertyValue('--bg');
+  const blue=dark?'#8fb1ff':'#004170',col={V:'#1f9d55',N:'#8a93a8',D:'#d33a3a'},bg=css.getPropertyValue('--bg');
   let g=[0,1,2,3].map(p=>`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(p)}" y2="${y(p)}" stroke="${line}" stroke-width="1"/><text x="${pad.l-8}" y="${y(p)+4}" text-anchor="end" font-size="12" fill="${ink}">${p}</text>`).join('');
   // repères de mois
   let lastMo='';const step=W<520?2:1;let k=0;
@@ -330,7 +330,7 @@ const plot=()=>{
   g+=L.map((m,i)=>`<rect data-i="${i}" x="${x(i)-Math.max(8,iw/n/2)}" y="${pad.t}" width="${Math.max(16,iw/n)}" height="${ih}" fill="transparent"/>`).join('');
   svg.innerHTML=g;
   svg.onpointermove=e=>{const r=e.target.closest('rect[data-i]');if(!r){tip.hidden=true;return}const i=+r.dataset.i,m=L[i];
-    tip.innerHTML=`<b>${esc(short(m))}</b> · ${esc(m.c)}<br>${m.a===US?'Versailles':esc(m.a)} ${esc(m.s)} ${m.b===US?'Versailles':esc(m.b)}<br>Moyenne 5 matchs : ${avg[i].toFixed(1).replace('.',',')} pt`;
+    tip.innerHTML=`<b>${esc(short(m))}</b> · ${esc(m.c)}<br>${m.a===US?'PSG':esc(m.a)} ${esc(m.s)} ${m.b===US?'PSG':esc(m.b)}<br>Moyenne 5 matchs : ${avg[i].toFixed(1).replace('.',',')} pt`;
     tip.style.left=Math.min(Math.max(x(i),90),W-90)+'px';tip.style.top=y(pts(m))+'px';tip.hidden=false};
   svg.onpointerleave=()=>{tip.hidden=true};
 };
