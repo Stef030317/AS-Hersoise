@@ -127,6 +127,22 @@ footer{background:var(--deep);color:#cfdaf5;font-size:14px}
 footer a{color:#fff}
 .note{font-size:14px;color:var(--mute);margin-top:22px}
 @media(prefers-reduced-motion:no-preference){.tk{animation:up .6s ease-out both}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+.stw{overflow-x:auto;margin-top:8px;border-radius:14px;background:var(--bg)}
+.st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.st th{font:600 13px/1 Barlow,system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:12px 8px;border-bottom:2px solid var(--line)}
+.st td{text-align:center;padding:11px 8px;border-bottom:1px solid var(--line)}
+.st .tm{text-align:left;font-weight:600}
+.st .rk{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;font-size:18px;border-left:5px solid transparent;width:3.2em}
+.st .pt{font-weight:800}
+.st tr.z-promo .rk{border-left-color:var(--win)}
+.st tr.z-playoff .rk{border-left-color:var(--gold)}
+.st tr.z-releg .rk{border-left-color:var(--loss)}
+.st tr.me td{background:var(--card);font-weight:800}
+.st tr.me .tm{color:light-dark(var(--blue),var(--gold))}
+.zb{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.zb.z-promo{background:var(--win)}.zb.z-playoff{background:var(--gold)}.zb.z-releg{background:var(--loss)}
+.clk{cursor:pointer}.clk:hover{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:600px){.st .xs{display:none}.st th,.st td{padding:9px 5px}}
 </style>
 </head>
 <body>
@@ -154,10 +170,12 @@ footer a{color:#fff}
     <button class="chip" data-f="done" aria-pressed="false">Résultats</button>
     <button class="chip" data-f="all" aria-pressed="false">Tous</button>
     <button class="chip" data-h="1" aria-pressed="false">Domicile seulement</button>
+    <button class="chip" data-f="table" aria-pressed="false">Classement</button>
     <button class="chip" data-f="players" aria-pressed="false">Joueurs</button>
     <button class="chip" data-f="trend" aria-pressed="false">Tendances</button>
   </div>
   <div id="list"></div>
+  <div id="table" hidden></div>
   <div id="players" hidden></div>
   <div id="trend" hidden>
     <div class="tf">
@@ -248,6 +266,11 @@ const render=()=>{
 const P=(DATA.players||[]).map(([n,p,num,mj,b,a])=>({n,p,num,mj,b,a,c:b+a}));
 const maxC=Math.max(1,...P.map(x=>x.c));
 const jersey=(num,top)=>`<svg class="jer" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 6h24l14 9-6 12-6-3v34H18V24l-6 3-6-12z" fill="${top?'#fff':'#0a3d9e'}"/><path d="M26 6c1 4 3 6 6 6s5-2 6-6" fill="none" stroke="#d4a53a" stroke-width="2.5"/><text x="32" y="44" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="800" font-size="20" fill="${top?'#0a3d9e':'#fff'}">${Number(num)||''}</text></svg>`;
+// classement : [rang, équipe, Pts, J, G, N, D, BP, BC, Diff, zone]
+const S=(DATA.standings||[]);
+document.getElementById('table').innerHTML=S.length?`<div class="stw"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>D</th><th class="xs">BP</th><th class="xs">BC</th><th>Diff</th></tr></thead><tbody>${S.map(([r,tm,p,j,g,n,d,bp,bc,df,z])=>`<tr class="${z?'z-'+z:''}${/versailles/i.test(tm)?' me':''}"><td class="rk">${Number(r)}</td><td class="tm">${esc(tm)}</td><td class="pt">${Number(p)}</td><td>${Number(j)}</td><td>${Number(g)}</td><td>${Number(n)}</td><td>${Number(d)}</td><td class="xs">${Number(bp)}</td><td class="xs">${Number(bc)}</td><td>${df>0?'+'+df:Number(df)}</td></tr>`).join('')}</tbody></table></div>
+<div class="legend"><span><i class="zb z-promo"></i>Promotion en Ligue 2</span><span><i class="zb z-playoff"></i>Play-off de promotion</span><span><i class="zb z-releg"></i>Relégation</span></div>
+<p class="note">Source du classement : ${esc(DATA.standings_source||'')}. Mis à jour en même temps que les matchs.</p>`:'<p class="empty">Classement indisponible pour le moment.</p>';
 document.getElementById('players').innerHTML=P.length?`<div class="pl">${P.map((x,i)=>`
   <article class="pc ${i===0?'top':''}">
     <span class="rk">${i+1}${i===0?'er':'e'}</span>
@@ -314,9 +337,9 @@ const plot=()=>{
 const ro=new ResizeObserver(plot);ro.observe(svg);
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{T=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTrend()}));
 
-const show=()=>{const pl=F==='players',tr=F==='trend',mt=!pl&&!tr;
-  $('players').hidden=!pl;$('trend').hidden=!tr;$('list').hidden=!mt;$('mnote').hidden=!mt;
-  $('ttl').textContent=pl?'Les joueurs':tr?'Les tendances':'Les matchs';
+const show=()=>{const pl=F==='players',tr=F==='trend',tb=F==='table',mt=!pl&&!tr&&!tb;
+  $('players').hidden=!pl;$('trend').hidden=!tr;$('table').hidden=!tb;$('list').hidden=!mt;$('mnote').hidden=!mt;
+  $('ttl').textContent=pl?'Les joueurs':tr?'Les tendances':tb?'Le classement':'Les matchs';
   document.querySelector('[data-h]').hidden=!mt;
   if(mt)render();if(tr)drawTrend();};
 document.querySelectorAll('.bar .chip').forEach(b=>b.addEventListener('click',()=>{
@@ -324,6 +347,9 @@ document.querySelectorAll('.bar .chip').forEach(b=>b.addEventListener('click',()
   else{F=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   show();
 }));
+// la tuile « classement Ligue 3 » en haut ouvre l'onglet Classement
+const rkTile=[...document.querySelectorAll('#stats > *')].find(e=>/classement/i.test(e.textContent));
+if(rkTile&&S.length){rkTile.classList.add('clk');rkTile.title='Voir le classement complet';rkTile.addEventListener('click',()=>{document.querySelector('[data-f="table"]').click();document.querySelector('.bar').scrollIntoView({behavior:'smooth'})})}
 render();
 }
 }
